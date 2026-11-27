@@ -1,0 +1,2004 @@
+<meta charset="utf-8">
+<title>Cuaderno de casos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Layout: una libreta cuadriculada. El índice es la primera página; cada caso es una doble página
+   (tablero a la izquierda, fichas y pistas a la derecha) que en el móvil se apila. */
+:root {
+  --paper: #f5f7fc;
+  --sheet: #ffffff;
+  --grid-line: #dde5f3;
+  --ink: #1c2541;
+  --pencil: #5c6680;
+  --margin: #d6453d;
+  --hl: #ffe27a;
+  --ok: #2b8754;
+  --bad: #c3362e;
+  --block: #d3d8e2;
+  --void: #c2c9d7;
+  --rug: #e7a59a; --rug-2: #c9675b;
+  --t0: #e3ecfb; --t1: #fbeadb; --t2: #e3f3e1; --t3: #efe6fa; --t4: #fcf4d2; --t5: #e9edf2;
+  --hand: "Kalam", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121729; --sheet: #191f35; --grid-line: #222b46; --ink: #e7ebf6; --pencil: #9da6bd; --margin: #ff6e64;
+    --hl: #6e5c12; --ok: #63c98e; --bad: #ff7d72; --block: #3b4359; --void: #4a5268;
+    --t0: #1d2945; --t1: #3a2b22; --t2: #1e3326; --t3: #2c2441; --t4: #34301b; --t5: #262b38;
+    --rug: #6e3530; --rug-2: #9a4a40;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --rug: #6e3530; --rug-2: #9a4a40;
+  --paper: #121729; --sheet: #191f35; --grid-line: #222b46; --ink: #e7ebf6; --pencil: #9da6bd; --margin: #ff6e64;
+  --hl: #6e5c12; --ok: #63c98e; --bad: #ff7d72; --block: #3b4359; --void: #4a5268;
+  --t0: #1d2945; --t1: #3a2b22; --t2: #1e3326; --t3: #2c2441; --t4: #34301b; --t5: #262b38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--margin); outline-offset: 2px; }
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.hand { font-family: var(--hand); }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+
+/* ---------- Índice ---------- */
+.cover { display: grid; gap: 6px; padding: 18px 0 22px 18px; border-left: 2px solid var(--margin); margin-bottom: 18px; }
+.cover h1 { font: 700 clamp(40px, 9vw, 64px)/1 var(--hand); letter-spacing: -0.01em; }
+.cover p { margin: 0; color: var(--pencil); max-width: 52ch; }
+.cover .dedic { font: 400 22px/1.2 var(--hand); color: var(--margin); }
+.toc { display: grid; gap: 22px; }
+.toc section { display: grid; gap: 8px; }
+.toc h2 { font: 700 13px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pencil); padding-left: 18px; }
+.case-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.case-link {
+  width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  text-align: left; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px;
+  cursor: pointer; text-decoration: none; color: var(--ink); box-shadow: 3px 3px 0 var(--grid-line);
+}
+.case-link:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--grid-line); }
+.case-link[aria-disabled="true"] { cursor: default; border-style: dashed; color: var(--pencil); box-shadow: none; transform: none; }
+.case-num { font: 700 26px/1 var(--hand); color: var(--margin); text-align: center; }
+.case-title { font: 700 22px/1.15 var(--hand); }
+.case-sub { font-size: 13px; color: var(--pencil); }
+.case-side { display: grid; justify-items: end; gap: 4px; font: 500 12px var(--mono); color: var(--pencil); }
+.dots { letter-spacing: 2px; color: var(--ink); }
+.solved-mark { color: var(--ok); font: 700 18px var(--hand); }
+.howto-btn { justify-self: start; background: none; border: 0; padding: 0 0 0 18px; color: var(--margin); font: 700 18px var(--hand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------- Caso ---------- */
+.bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.back { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.bar .spacer { flex: 1; }
+.link-btn { background: none; border: 0; color: var(--margin); font: 700 17px var(--hand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 2px; }
+.case-head { display: grid; gap: 4px; margin-bottom: 14px; }
+.case-head .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--pencil); }
+.case-head h1 { font: 700 clamp(32px, 7vw, 46px)/1.05 var(--hand); }
+.case-head p { margin: 0; max-width: 62ch; }
+.spread { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.board-col { display: grid; gap: 10px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); }
+.side-col { display: grid; gap: 16px; min-width: 0; }
+.board-wrap { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 12px; padding: 8px; box-shadow: 4px 4px 0 var(--grid-line); }
+.board-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cell-hit { cursor: pointer; }
+.status { min-height: 1.5em; font-size: 14px; color: var(--pencil); }
+.status b { color: var(--ink); }
+.status.warn { color: var(--bad); }
+.viewtoggle { justify-self: start; display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--sheet); }
+.viewtoggle button { border: 0; background: none; padding: 6px 16px; cursor: pointer; font-weight: 700; font-size: 14px; }
+.viewtoggle button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.panel-title { font: 700 13px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pencil); }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.chip {
+  display: flex; align-items: center; gap: 7px; min-width: 0; background: var(--sheet); border: 1.5px solid var(--grid-line);
+  border-radius: 20px; padding: 4px 10px 4px 4px; cursor: pointer; font-size: 14px; font-weight: 600; text-align: left;
+}
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--hl); }
+.chip.placed .chip-name { color: var(--pencil); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.chip-name { min-width: 0; line-height: 1.15; overflow-wrap: anywhere; }
+.disc { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 11px var(--mono); }
+.disc.victim { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--bad); }
+.clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.clue {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 8px; border-radius: 8px; cursor: pointer;
+}
+.clue:hover { background: var(--sheet); }
+.clue.sel { background: var(--hl); }
+.clue.bad .clue-text { text-decoration: underline wavy var(--bad); text-underline-offset: 4px; }
+.clue-text { font-size: 15.5px; }
+.clue-text .tag { font: 500 11px var(--mono); color: var(--bad); text-transform: uppercase; letter-spacing: 0.08em; margin-left: 6px; }
+.rule-note { font: 400 19px/1.25 var(--hand); color: var(--margin); padding-left: 2px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--pencil); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend[hidden] { display: none; }
+.sw { display: inline-block; width: 15px; height: 11px; border-radius: 2px; }
+.sw.ok { border: 1.3px dashed var(--ink); background: var(--sheet); }
+.sw.block { background: var(--block); border: 1.3px solid var(--pencil); }
+.sw.void { background: repeating-linear-gradient(45deg, var(--void) 0 2px, transparent 2px 5px); border: 1px solid var(--void); }
+
+/* 3D */
+.stage { position: relative; background: #cfdfee; border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; max-height: 72vh; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.stage .room-tag { position: absolute; left: 10px; top: 8px; color: #fff; font: 700 20px var(--hand); text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; }
+.stage .hint3d { position: absolute; right: 10px; top: 10px; max-width: 46%; text-align: right; color: rgba(255,255,255,0.85); font-size: 12px; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none; }
+.stage .cross { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none; }
+.stage .cross::before, .stage .cross::after { content: ""; position: absolute; background: rgba(255,255,255,0.8); }
+.stage .cross::before { left: 6px; top: 0; width: 2px; height: 14px; }
+.stage .cross::after { top: 6px; left: 0; height: 2px; width: 14px; }
+.joy { position: absolute; left: 14px; bottom: 14px; width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.35); touch-action: none; }
+.joy .knob { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+.stage .aviso3d { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 80%; padding: 6px 12px; border-radius: 999px; background: rgba(17,26,51,0.78); color: #fff; font-size: 13px; text-align: center; pointer-events: none; }
+.stage .aviso3d[hidden] { display: none; }
+.stage .salas3d { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; background: linear-gradient(rgba(17,26,51,0.5), rgba(17,26,51,0)); z-index: 2; }
+.stage .salas3d::-webkit-scrollbar { display: none; }
+.stage .salas3d button { flex: none; min-height: 34px; padding: 0 12px; border: 1.5px solid rgba(255,255,255,0.75); border-radius: 999px; background: rgba(17,26,51,0.55); color: #fff; font: 600 13px var(--sans); white-space: nowrap; cursor: pointer; }
+.stage .salas3d button[aria-pressed="true"] { background: #fff; color: #111a33; border-color: #fff; }
+.stage .salas3d ~ .hint3d { top: auto; bottom: 12px; right: 12px; max-width: 52%; }
+.stage .nogl { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: #25304f; font: 700 20px var(--hand); text-align: center; }
+
+/* Diálogos */
+.sheet-back { position: fixed; inset: 0; background: rgba(12, 16, 30, 0.55); display: grid; place-items: center; z-index: 20;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { background: var(--sheet); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 14px; max-width: 560px; width: 100%; max-height: 86vh; overflow: auto; padding: 20px 20px 18px; display: grid; gap: 12px; box-shadow: 6px 6px 0 rgba(0,0,0,0.15); }
+.sheet h2 { font: 700 30px/1.05 var(--hand); }
+.sheet ol, .sheet ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.sheet p { margin: 0; }
+.sheet .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.primary { background: var(--ink); color: var(--sheet); border: 1.5px solid var(--ink); border-radius: 8px; padding: 8px 16px; cursor: pointer; font-weight: 700; }
+.solved h2 { color: var(--margin); font-size: 38px; }
+.reveal { font: 400 22px/1.3 var(--hand); }
+
+/* Final */
+.final { min-height: 70vh; display: grid; place-items: center; }
+.final-card { max-width: 620px; background: var(--sheet); border: 1.5px solid var(--ink); border-left: 3px solid var(--margin); border-radius: 6px; padding: 32px 28px; box-shadow: 6px 6px 0 var(--grid-line); display: grid; gap: 16px; }
+.final-card p { margin: 0; font: 400 clamp(24px, 5vw, 32px)/1.3 var(--hand); text-wrap: balance; }
+.final-card .sign { justify-self: end; color: var(--margin); font-size: 26px; }
+
+@media (max-width: 820px) {
+  .spread { grid-template-columns: minmax(0, 1fr); }
+  .board-col { position: static; }
+  .stage { aspect-ratio: 4 / 5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-link:hover { transform: none; }
+}
+</style>
+
+<main class="page" id="app" aria-live="polite"></main>
+<div id="dialog" hidden></div>
+
+<script>
+/*
+ * Motor de casos de asesinato lógicos (estilo cuadrícula de sospechosos).
+ * Código propio. Funciona con require() en Node y como <script> (window.Motor).
+ *
+ * Reglas del juego:
+ *  - Tablero N × N. Cada casilla pertenece a una estancia o está fuera (vacía).
+ *  - Los objetos ocupables (cama, sofá, silla, felpudo…) admiten a una persona;
+ *    los que bloquean (mesa, planta, lavadora…) no.
+ *  - Hay N personas: una por fila y una por columna.
+ *  - En la estancia de la víctima hay exactamente dos personas: la víctima y su asesino.
+ *  - «Junto a» = casilla vecina en horizontal o vertical, dentro de la misma estancia.
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.Motor = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------ */
+  /* Azar con semilla (mulberry32, algoritmo de dominio público)         */
+  /* ------------------------------------------------------------------ */
+  function azar(semilla) {
+    var a = semilla >>> 0;
+    var f = function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    f.entero = function (n) { return Math.floor(f() * n); };
+    f.uno = function (lista) { return lista[f.entero(lista.length)]; };
+    f.barajar = function (lista) {
+      for (var i = lista.length - 1; i > 0; i--) { var j = f.entero(i + 1); var t = lista[i]; lista[i] = lista[j]; lista[j] = t; }
+      return lista;
+    };
+    f.ponderado = function (opciones) { // [{peso, ...}]
+      var total = 0, i;
+      for (i = 0; i < opciones.length; i++) total += opciones[i].peso;
+      if (total <= 0) return null;
+      var x = f() * total;
+      for (i = 0; i < opciones.length; i++) { x -= opciones[i].peso; if (x < 0) return opciones[i]; }
+      return opciones[opciones.length - 1];
+    };
+    return f;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tablero                                                             */
+  /* ------------------------------------------------------------------ */
+  // def = { N, mapa: ["a a X …"], estancias: {clave: {nombre, en}}, tipos: {tipo: {...}},
+  //         objetos: [{tipo, celdas: [[f, c], …]}], grupos?: {filas: [g por fila], en: [...], unidad: [sing, plur]},
+  //         columnas?: {indice: "texto"}, pesos?: {clave: peso} }
+  function crearTablero(def) {
+    var N = def.N, total = N * N, i, r, c;
+    var filas = def.mapa.map(function (s) { return s.trim().split(/\s+/); });
+    if (filas.length !== N) throw new Error("El mapa no tiene " + N + " filas");
+    var estanciaDe = new Array(total).fill(null);
+    for (r = 0; r < N; r++) {
+      if (filas[r].length !== N) throw new Error("La fila " + r + " no tiene " + N + " columnas");
+      for (c = 0; c < N; c++) {
+        var k = filas[r][c];
+        if (k !== "X") {
+          if (!def.estancias[k]) throw new Error("Estancia desconocida: " + k);
+          estanciaDe[r * N + c] = k;
+        }
+      }
+    }
+    var objetoEn = new Array(total).fill(-1);
+    var tipoEn = new Array(total).fill(null);
+    (def.objetos || []).forEach(function (o, oi) {
+      if (!def.tipos[o.tipo]) throw new Error("Tipo de objeto desconocido: " + o.tipo);
+      o.celdas.forEach(function (rc) {
+        var cel = rc[0] * N + rc[1];
+        if (estanciaDe[cel] === null) throw new Error("Objeto fuera del tablero en " + rc);
+        if (objetoEn[cel] >= 0) throw new Error("Dos objetos en " + rc);
+        objetoEn[cel] = oi; tipoEn[cel] = o.tipo;
+      });
+    });
+    var libre = new Array(total).fill(false);
+    var libres = [];
+    for (i = 0; i < total; i++) {
+      libre[i] = estanciaDe[i] !== null && !(tipoEn[i] && def.tipos[tipoEn[i]].bloquea);
+      if (libre[i]) libres.push(i);
+    }
+    var vecinas = [];
+    for (i = 0; i < total; i++) {
+      r = Math.floor(i / N); c = i % N;
+      var v = [];
+      if (r > 0) v.push(i - N);
+      if (r < N - 1) v.push(i + N);
+      if (c > 0) v.push(i - 1);
+      if (c < N - 1) v.push(i + 1);
+      vecinas.push(v);
+    }
+    // junto[i]: tipos de objeto en casillas vecinas de la misma estancia (sin contar el objeto sobre el que se está)
+    var junto = [];
+    var esquina = new Array(total).fill(false);
+    for (i = 0; i < total; i++) {
+      var s = new Set();
+      if (estanciaDe[i] !== null) {
+        vecinas[i].forEach(function (j) {
+          if (estanciaDe[j] !== estanciaDe[i] || objetoEn[j] < 0) return;
+          if (objetoEn[j] === objetoEn[i]) return;
+          if (def.tipos[tipoEn[j]].junto === false) return;
+          s.add(tipoEn[j]);
+        });
+        r = Math.floor(i / N); c = i % N;
+        var arriba = r > 0 && estanciaDe[i - N] === estanciaDe[i];
+        var abajo = r < N - 1 && estanciaDe[i + N] === estanciaDe[i];
+        var izq = c > 0 && estanciaDe[i - 1] === estanciaDe[i];
+        var der = c < N - 1 && estanciaDe[i + 1] === estanciaDe[i];
+        esquina[i] = (!arriba || !abajo) && (!izq || !der);
+      }
+      junto.push(s);
+    }
+    var grupo = [];
+    for (r = 0; r < N; r++) grupo.push(def.grupos ? def.grupos.filas[r] : r);
+    var estancias = Object.keys(def.estancias);
+    var celdasDe = {}, tiposDe = {};
+    estancias.forEach(function (e) { celdasDe[e] = []; tiposDe[e] = new Set(); });
+    for (i = 0; i < total; i++) {
+      if (estanciaDe[i] === null) continue;
+      if (libre[i]) celdasDe[estanciaDe[i]].push(i);
+      if (tipoEn[i] && def.tipos[tipoEn[i]].junto !== false) tiposDe[estanciaDe[i]].add(tipoEn[i]);
+    }
+    return {
+      def: def, N: N, total: total, estanciaDe: estanciaDe, objetoEn: objetoEn, tipoEn: tipoEn,
+      libre: libre, libres: libres, junto: junto, esquina: esquina, grupo: grupo,
+      estancias: estancias, celdasDe: celdasDe, tiposDe: tiposDe,
+      fila: function (x) { return Math.floor(x / N); },
+      col: function (x) { return x % N; }
+    };
+  }
+
+  // ¿Caben k personas en la estancia (en filas y columnas distintas)?
+  function caben(B, estancia, k) {
+    var cs = B.celdasDe[estancia];
+    if (k <= 1) return cs.length >= k;
+    for (var a = 0; a < cs.length; a++)
+      for (var b = a + 1; b < cs.length; b++)
+        if (B.fila(cs[a]) !== B.fila(cs[b]) && B.col(cs[a]) !== B.col(cs[b])) return true;
+    return false;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Átomos de pista                                                     */
+  /* ------------------------------------------------------------------ */
+  var RELACIONALES = { with: 1, alonewith: 1, rowOffset: 1, colOffset: 1 };
+
+  function unarioOk(B, a, x) {
+    switch (a.t) {
+      case "room": return B.estanciaDe[x] === a.room;
+      case "orroom": return a.rooms.indexOf(B.estanciaDe[x]) >= 0;
+      case "notRoom": return B.estanciaDe[x] !== a.room;
+      case "on": case "onlyon": return B.tipoEn[x] === a.obj;
+      case "beside": case "onlyBeside": return B.junto[x].has(a.obj);
+      case "notbeside": return !B.junto[x].has(a.obj);
+      case "inCorner": case "cornerRoom": return B.esquina[x];
+      case "notCorner": return !B.esquina[x];
+      case "absRow": return B.grupo[B.fila(x)] === a.g;
+      case "absCol": return B.col(x) === a.col;
+      default: return true;
+    }
+  }
+  // Restricción que la pista de otra persona impone a esta (p. ej. «era la única en una cama»)
+  function ajenoOk(B, a, x) {
+    if (a.t === "onlyon") return B.tipoEn[x] !== a.obj;
+    if (a.t === "onlyBeside") return !B.junto[x].has(a.obj);
+    return true;
+  }
+  function relacionOk(B, a, xPropia, xOtra) {
+    switch (a.t) {
+      case "with": case "alonewith": return B.estanciaDe[xPropia] === B.estanciaDe[xOtra];
+      case "rowOffset": return B.grupo[B.fila(xPropia)] - B.grupo[B.fila(xOtra)] === a.d;
+      case "colOffset": return B.col(xPropia) - B.col(xOtra) === a.d;
+      default: return true;
+    }
+  }
+
+  // Caso interno: { ids: [...], idx: {id: i}, victima: i, atomos: [[...] por persona], generales: [...] }
+  function cuantosEn(B, pos, estancia) {
+    var n = 0;
+    for (var j = 0; j < pos.length; j++) if (B.estanciaDe[pos[j]] === estancia) n++;
+    return n;
+  }
+  function atomoCierto(B, K, a, i, pos) {
+    var x = pos[i];
+    if (!unarioOk(B, a, x)) return false;
+    var j, e = B.estanciaDe[x];
+    switch (a.t) {
+      case "onlyon":
+        for (j = 0; j < pos.length; j++) if (j !== i && B.tipoEn[pos[j]] === a.obj) return false;
+        return true;
+      case "onlyBeside":
+        for (j = 0; j < pos.length; j++) if (j !== i && B.junto[pos[j]].has(a.obj)) return false;
+        return true;
+      case "with": return relacionOk(B, a, x, pos[K.idx[a.other]]);
+      case "alonewith": return relacionOk(B, a, x, pos[K.idx[a.other]]) && cuantosEn(B, pos, e) === 2;
+      case "alone": case "cornerRoom": return cuantosEn(B, pos, e) === 1;
+      case "rowOffset": case "colOffset": return relacionOk(B, a, x, pos[K.idx[a.other]]);
+      default: return true;
+    }
+  }
+  function generalCierta(B, K, g, pos) {
+    if (g.t === "oneOnType") {
+      var n = 0;
+      for (var j = 0; j < pos.length; j++) if (B.tipoEn[pos[j]] === g.obj) n++;
+      return n === 1;
+    }
+    if (g.t === "noEmptyRoom") {
+      return B.estancias.every(function (e) { return B.celdasDe[e].length === 0 || cuantosEn(B, pos, e) > 0; });
+    }
+    return true;
+  }
+  function solucionValida(B, K, pos) {
+    var n = pos.length, fs = {}, cs = {}, i;
+    for (i = 0; i < n; i++) {
+      if (!B.libre[pos[i]]) return false;
+      var f = B.fila(pos[i]), c = B.col(pos[i]);
+      if (fs[f] || cs[c]) return false;
+      fs[f] = cs[c] = true;
+    }
+    if (cuantosEn(B, pos, B.estanciaDe[pos[K.victima]]) !== 2) return false;
+    for (i = 0; i < n; i++)
+      for (var k = 0; k < K.atomos[i].length; k++)
+        if (!atomoCierto(B, K, K.atomos[i][k], i, pos)) return false;
+    for (i = 0; i < K.generales.length; i++) if (!generalCierta(B, K, K.generales[i], pos)) return false;
+    return true;
+  }
+  function asesinoDe(B, K, pos) {
+    var e = B.estanciaDe[pos[K.victima]];
+    for (var j = 0; j < pos.length; j++) if (j !== K.victima && B.estanciaDe[pos[j]] === e) return j;
+    return -1;
+  }
+
+  function candidatosIniciales(B, K) {
+    var n = K.ids.length;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var lista = [];
+      for (var t = 0; t < B.libres.length; t++) {
+        var x = B.libres[t], ok = true, k, j;
+        for (k = 0; ok && k < K.atomos[i].length; k++) ok = unarioOk(B, K.atomos[i][k], x);
+        for (j = 0; ok && j < n; j++) {
+          if (j === i) continue;
+          for (k = 0; ok && k < K.atomos[j].length; k++) ok = ajenoOk(B, K.atomos[j][k], x);
+        }
+        if (ok) lista.push(x);
+      }
+      out.push(lista);
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Contador de soluciones (vuelta atrás, la persona más restringida primero) */
+  /* ------------------------------------------------------------------ */
+  function contarSoluciones(B, K, opciones) {
+    opciones = opciones || {};
+    var tope = opciones.tope || 2;
+    var presupuesto = opciones.presupuesto || 60000;
+    var n = K.ids.length, N = B.N;
+    var cand = candidatosIniciales(B, K);
+    var pos = new Array(n).fill(-1);
+    var filaUsada = new Uint8Array(N), colUsada = new Uint8Array(N);
+    var enEstancia = {};
+    B.estancias.forEach(function (e) { enEstancia[e] = []; });
+    var solo = new Array(n).fill(false), pareja = new Array(n).fill(-1);
+    var rel = []; for (var q = 0; q < n; q++) rel.push([]);
+    K.atomos.forEach(function (as, i) {
+      as.forEach(function (a) {
+        if (a.t === "alone" || a.t === "cornerRoom") solo[i] = true;
+        if (RELACIONALES[a.t]) {
+          var j = K.idx[a.other];
+          rel[i].push({ a: a, propia: i, otra: j });
+          rel[j].push({ a: a, propia: i, otra: j });
+          if (a.t === "alonewith") { pareja[i] = j; pareja[j] = i; }
+        }
+      });
+    });
+    var V = K.victima;
+    var nodos = 0, abortado = false, soluciones = [];
+
+    function vale(i, x) {
+      var e = B.estanciaDe[x], dentro = enEstancia[e], k;
+      if (solo[i] && dentro.length > 0) return false;
+      for (k = 0; k < dentro.length; k++) {
+        var j = dentro[k];
+        if (solo[j]) return false;
+        if (pareja[j] >= 0 && pareja[j] !== i) return false;
+        if (pareja[i] >= 0 && j !== pareja[i]) return false;
+      }
+      if (i === V && dentro.length >= 2) return false;
+      if (dentro.length >= 2 && dentro.indexOf(V) >= 0) return false;
+      for (k = 0; k < rel[i].length; k++) {
+        var R = rel[i][k], otra = R.propia === i ? R.otra : R.propia;
+        if (pos[otra] < 0) continue;
+        var xp = R.propia === i ? x : pos[R.propia];
+        var xo = R.propia === i ? pos[R.otra] : x;
+        if (!relacionOk(B, R.a, xp, xo)) return false;
+      }
+      return true;
+    }
+    function buscar(colocadas) {
+      if (abortado || soluciones.length >= tope) return;
+      if (++nodos > presupuesto) { abortado = true; return; }
+      if (colocadas === n) {
+        if (solucionValida(B, K, pos)) soluciones.push(pos.slice());
+        return;
+      }
+      var mejor = -1, mejorOps = null;
+      var filaCubierta = new Uint8Array(N), colCubierta = new Uint8Array(N);
+      for (var i = 0; i < n; i++) {
+        if (pos[i] >= 0) continue;
+        var ops = [];
+        var ci = cand[i];
+        for (var t = 0; t < ci.length; t++) {
+          var x = ci[t];
+          if (filaUsada[B.fila(x)] || colUsada[B.col(x)]) continue;
+          if (!vale(i, x)) continue;
+          ops.push(x);
+          filaCubierta[B.fila(x)] = 1; colCubierta[B.col(x)] = 1;
+        }
+        if (ops.length === 0) return;
+        if (!mejorOps || ops.length < mejorOps.length) { mejor = i; mejorOps = ops; }
+      }
+      for (var f = 0; f < N; f++) if (!filaUsada[f] && !filaCubierta[f]) return;
+      for (var c = 0; c < N; c++) if (!colUsada[c] && !colCubierta[c]) return;
+      for (var k = 0; k < mejorOps.length; k++) {
+        var y = mejorOps[k], fy = B.fila(y), cy = B.col(y), ey = B.estanciaDe[y];
+        pos[mejor] = y; filaUsada[fy] = 1; colUsada[cy] = 1; enEstancia[ey].push(mejor);
+        buscar(colocadas + 1);
+        enEstancia[ey].pop(); filaUsada[fy] = 0; colUsada[cy] = 0; pos[mejor] = -1;
+        if (abortado || soluciones.length >= tope) return;
+      }
+    }
+    buscar(0);
+    return { cuantas: soluciones.length, soluciones: soluciones, abortado: abortado, nodos: nodos };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Resolutor lógico (pasos que haría una persona)                      */
+  /* ------------------------------------------------------------------ */
+  var BASICAS = ["single", "line", "alone", "with", "alonewith", "victim", "offset", "general", "must"];
+  var AVANZADAS = ["pair", "xblock", "last"];
+  var PERMITIDAS = {
+    facil: BASICAS,
+    medio: BASICAS.concat(["pair"]),
+    dificil: BASICAS.concat(AVANZADAS)
+  };
+
+  function Estado(B, K) {
+    this.B = B; this.K = K;
+    var n = K.ids.length;
+    this.c = []; this.n = [];
+    for (var i = 0; i < n; i++) { this.c.push(new Uint8Array(B.total)); this.n.push(0); }
+    this.colocada = new Array(n).fill(false);
+    this.orden = [];
+  }
+  Estado.prototype.copia = function () {
+    var e = Object.create(Estado.prototype);
+    e.B = this.B; e.K = this.K;
+    e.c = this.c.map(function (a) { return a.slice(); });
+    e.n = this.n.slice(); e.colocada = this.colocada.slice(); e.orden = this.orden.slice();
+    return e;
+  };
+  Estado.prototype.quita = function (i, x) {
+    if (this.c[i][x]) { this.c[i][x] = 0; this.n[i]--; return 1; }
+    return 0;
+  };
+  Estado.prototype.celdas = function (i) {
+    var out = [], a = this.c[i];
+    for (var x = 0; x < a.length; x++) if (a[x]) out.push(x);
+    return out;
+  };
+  Estado.prototype.estancias = function (i) {
+    var s = new Set(), a = this.c[i], B = this.B;
+    for (var x = 0; x < a.length; x++) if (a[x]) s.add(B.estanciaDe[x]);
+    return s;
+  };
+  Estado.prototype.estanciaSegura = function (i) {
+    var s = this.estancias(i);
+    return s.size === 1 ? s.values().next().value : null;
+  };
+  Estado.prototype.quitaEstancia = function (i, e) {
+    var B = this.B, k = 0;
+    B.celdasDe[e].forEach(function (x) { k += this.quita(i, x); }, this);
+    return k;
+  };
+  Estado.prototype.dejaSolo = function (i, filtro) {
+    var k = 0, a = this.c[i];
+    for (var x = 0; x < a.length; x++) if (a[x] && !filtro(x)) k += this.quita(i, x);
+    return k;
+  };
+  Estado.prototype.contradiccion = function () {
+    var n = this.n.length, N = this.B.N, B = this.B;
+    for (var i = 0; i < n; i++) if (this.n[i] === 0) return true;
+    var fc = new Uint8Array(N), cc = new Uint8Array(N);
+    for (i = 0; i < n; i++) {
+      var a = this.c[i];
+      for (var x = 0; x < a.length; x++) if (a[x]) { fc[B.fila(x)] = 1; cc[B.col(x)] = 1; }
+    }
+    for (var f = 0; f < N; f++) if (!fc[f] || !cc[f]) return true;
+    return false;
+  };
+  Estado.prototype.resuelto = function () {
+    for (var i = 0; i < this.n.length; i++) if (this.n[i] !== 1) return false;
+    return true;
+  };
+
+  function preparar(B, K) {
+    var E = new Estado(B, K);
+    var ini = candidatosIniciales(B, K);
+    for (var i = 0; i < ini.length; i++) ini[i].forEach(function (x) { E.c[i][x] = 1; E.n[i]++; });
+    return E;
+  }
+
+  // Cada técnica intenta UNA deducción; devuelve el paso o null.
+  var TECNICAS = {
+    single: function (E) {
+      var B = E.B, n = E.n.length;
+      for (var i = 0; i < n; i++) {
+        if (E.colocada[i] || E.n[i] !== 1) continue;
+        var x = E.celdas(i)[0], k = 0;
+        for (var j = 0; j < n; j++) {
+          if (j === i) continue;
+          for (var t = 0; t < B.N; t++) { k += E.quita(j, B.fila(x) * B.N + t); k += E.quita(j, t * B.N + B.col(x)); }
+        }
+        E.colocada[i] = true; E.orden.push(i);
+        return { tec: "single", persona: i, celda: x, quitadas: k };
+      }
+      return null;
+    },
+    line: function (E) {
+      var B = E.B, n = E.n.length, N = B.N, i, j, t, k;
+      // Una persona cuyas casillas están todas en una fila (o columna): nadie más puede estar ahí
+      for (i = 0; i < n; i++) {
+        if (E.colocada[i]) continue;
+        var cs = E.celdas(i);
+        var f0 = B.fila(cs[0]), c0 = B.col(cs[0]);
+        var mismaF = cs.every(function (x) { return B.fila(x) === f0; });
+        var mismaC = cs.every(function (x) { return B.col(x) === c0; });
+        if (mismaF) {
+          k = 0;
+          for (j = 0; j < n; j++) if (j !== i) for (t = 0; t < N; t++) k += E.quita(j, f0 * N + t);
+          if (k) return { tec: "line", persona: i, fila: f0, quitadas: k };
+        }
+        if (mismaC) {
+          k = 0;
+          for (j = 0; j < n; j++) if (j !== i) for (t = 0; t < N; t++) k += E.quita(j, t * N + c0);
+          if (k) return { tec: "line", persona: i, columna: c0, quitadas: k };
+        }
+      }
+      // Una fila (o columna) a la que solo puede ir una persona
+      for (var eje = 0; eje < 2; eje++) {
+        for (var L = 0; L < N; L++) {
+          var quien = [];
+          for (i = 0; i < n; i++) {
+            for (t = 0; t < N; t++) {
+              var x = eje === 0 ? L * N + t : t * N + L;
+              if (E.c[i][x]) { quien.push(i); break; }
+            }
+          }
+          if (quien.length === 1) {
+            i = quien[0];
+            k = E.dejaSolo(i, function (x) { return (eje === 0 ? B.fila(x) : B.col(x)) === L; });
+            if (k) return { tec: "line", persona: i, unica: true, eje: eje === 0 ? "fila" : "columna", linea: L, quitadas: k };
+          }
+        }
+      }
+      return null;
+    },
+    alone: function (E) {
+      var K = E.K, n = E.n.length;
+      for (var i = 0; i < n; i++) {
+        var esSolo = K.atomos[i].some(function (a) { return a.t === "alone" || a.t === "cornerRoom"; });
+        if (!esSolo) continue;
+        var e = E.estanciaSegura(i), k = 0, j;
+        if (e !== null) {
+          for (j = 0; j < n; j++) if (j !== i) k += E.quitaEstancia(j, e);
+          if (k) return { tec: "alone", persona: i, estancia: e, quitadas: k };
+        }
+        for (j = 0; j < n; j++) {
+          if (j === i) continue;
+          var ej = E.estanciaSegura(j);
+          if (ej !== null) { k = E.quitaEstancia(i, ej); if (k) return { tec: "alone", persona: i, por: j, estancia: ej, quitadas: k }; }
+        }
+      }
+      return null;
+    },
+    with: function (E) {
+      var K = E.K, n = E.n.length;
+      for (var i = 0; i < n; i++) {
+        for (var q = 0; q < K.atomos[i].length; q++) {
+          var a = K.atomos[i][q];
+          if (a.t !== "with" && a.t !== "alonewith") continue;
+          var j = K.idx[a.other];
+          var ei = E.estancias(i), ej = E.estancias(j), B = E.B;
+          var k = E.dejaSolo(i, function (x) { return ej.has(B.estanciaDe[x]); });
+          k += E.dejaSolo(j, function (x) { return ei.has(B.estanciaDe[x]); });
+          if (k) return { tec: "with", persona: i, con: j, quitadas: k };
+        }
+      }
+      return null;
+    },
+    alonewith: function (E) {
+      var K = E.K, n = E.n.length;
+      for (var i = 0; i < n; i++) {
+        for (var q = 0; q < K.atomos[i].length; q++) {
+          var a = K.atomos[i][q];
+          if (a.t !== "alonewith") continue;
+          var j = K.idx[a.other], k = 0, r;
+          var e = E.estanciaSegura(i);
+          if (e === null) e = E.estanciaSegura(j);
+          if (e !== null) {
+            for (r = 0; r < n; r++) if (r !== i && r !== j) k += E.quitaEstancia(r, e);
+            if (k) return { tec: "alonewith", persona: i, con: j, estancia: e, quitadas: k };
+          }
+          for (r = 0; r < n; r++) {
+            if (r === i || r === j) continue;
+            var er = E.estanciaSegura(r);
+            if (er !== null) {
+              k = E.quitaEstancia(i, er) + E.quitaEstancia(j, er);
+              if (k) return { tec: "alonewith", persona: i, con: j, por: r, estancia: er, quitadas: k };
+            }
+          }
+        }
+      }
+      return null;
+    },
+    victim: function (E) {
+      var K = E.K, B = E.B, n = E.n.length, V = K.victima, j, k;
+      var posibles = Array.from(E.estancias(V));
+      for (var t = 0; t < posibles.length; t++) {
+        var e = posibles[t], pueden = [], seguros = [];
+        for (j = 0; j < n; j++) {
+          if (j === V) continue;
+          var ej = E.estancias(j);
+          if (ej.has(e)) { pueden.push(j); if (ej.size === 1) seguros.push(j); }
+        }
+        if (pueden.length === 0 || seguros.length >= 2) {
+          k = E.quitaEstancia(V, e);
+          if (k) return { tec: "victim", estancia: e, descartada: true, quitadas: k };
+        }
+      }
+      var ev = E.estanciaSegura(V);
+      if (ev !== null) {
+        var pu = [], se = [];
+        for (j = 0; j < n; j++) {
+          if (j === V) continue;
+          var es = E.estancias(j);
+          if (es.has(ev)) { pu.push(j); if (es.size === 1) se.push(j); }
+        }
+        if (se.length === 1) {
+          k = 0;
+          for (j = 0; j < n; j++) if (j !== V && j !== se[0]) k += E.quitaEstancia(j, ev);
+          if (k) return { tec: "victim", estancia: ev, asesino: se[0], quitadas: k };
+        }
+        if (pu.length === 1) {
+          k = E.dejaSolo(pu[0], function (x) { return B.estanciaDe[x] === ev; });
+          if (k) return { tec: "victim", estancia: ev, asesino: pu[0], quitadas: k };
+        }
+      }
+      return null;
+    },
+    offset: function (E) {
+      var K = E.K, B = E.B, n = E.n.length;
+      for (var i = 0; i < n; i++) {
+        for (var q = 0; q < K.atomos[i].length; q++) {
+          var a = K.atomos[i][q];
+          if (a.t !== "rowOffset" && a.t !== "colOffset") continue;
+          var j = K.idx[a.other];
+          var ci = E.celdas(i), cj = E.celdas(j);
+          var k = E.dejaSolo(i, function (x) { return cj.some(function (y) { return relacionOk(B, a, x, y); }); });
+          k += E.dejaSolo(j, function (y) { return ci.some(function (x) { return relacionOk(B, a, x, y); }); });
+          if (k) return { tec: "offset", persona: i, con: j, quitadas: k };
+        }
+      }
+      return null;
+    },
+    general: function (E) {
+      var K = E.K, B = E.B, n = E.n.length, j, k;
+      for (var g = 0; g < K.generales.length; g++) {
+        var G = K.generales[g];
+        if (G.t === "oneOnType") {
+          var pueden = [], seguro = -1;
+          for (j = 0; j < n; j++) {
+            var cs = E.celdas(j);
+            var algun = cs.some(function (x) { return B.tipoEn[x] === G.obj; });
+            if (algun) pueden.push(j);
+            if (cs.every(function (x) { return B.tipoEn[x] === G.obj; })) seguro = j;
+          }
+          if (seguro >= 0) {
+            k = 0;
+            for (j = 0; j < n; j++) if (j !== seguro) k += E.dejaSolo(j, function (x) { return B.tipoEn[x] !== G.obj; });
+            if (k) return { tec: "general", persona: seguro, quitadas: k };
+          }
+          if (pueden.length === 1) {
+            k = E.dejaSolo(pueden[0], function (x) { return B.tipoEn[x] === G.obj; });
+            if (k) return { tec: "general", persona: pueden[0], quitadas: k };
+          }
+        }
+        if (G.t === "noEmptyRoom") {
+          for (var t = 0; t < B.estancias.length; t++) {
+            var e = B.estancias[t];
+            if (!B.celdasDe[e].length) continue;
+            var pu = [];
+            for (j = 0; j < n; j++) if (E.estancias(j).has(e)) pu.push(j);
+            if (pu.length === 1) {
+              k = E.dejaSolo(pu[0], function (x) { return B.estanciaDe[x] === e; });
+              if (k) return { tec: "general", persona: pu[0], estancia: e, quitadas: k };
+            }
+          }
+        }
+      }
+      return null;
+    },
+    must: function (E) {
+      var B = E.B, n = E.n.length;
+      for (var i = 0; i < n; i++) {
+        if (E.colocada[i]) continue;
+        var cs = E.celdas(i);
+        for (var t = 0; t < cs.length; t++) {
+          var x = cs[t], fx = B.fila(x), cx = B.col(x);
+          for (var j = 0; j < n; j++) {
+            if (j === i) continue;
+            var cj = E.celdas(j);
+            if (cj.every(function (y) { return B.fila(y) === fx || B.col(y) === cx; })) {
+              E.quita(i, x);
+              return { tec: "must", persona: i, celda: x, porque: j, quitadas: 1 };
+            }
+          }
+        }
+      }
+      return null;
+    },
+    pair: function (E) {
+      var B = E.B, n = E.n.length, N = B.N;
+      var libres = [];
+      for (var i = 0; i < n; i++) if (!E.colocada[i]) libres.push(i);
+      for (var eje = 0; eje < 2; eje++) {
+        var lineasDe = libres.map(function (i) {
+          var s = new Set();
+          E.celdas(i).forEach(function (x) { s.add(eje === 0 ? B.fila(x) : B.col(x)); });
+          return s;
+        });
+        for (var tam = 2; tam <= 3; tam++) {
+          var res = subconjuntos(libres.length, tam, function (sub) {
+            var u = new Set();
+            sub.forEach(function (a) { lineasDe[a].forEach(function (l) { u.add(l); }); });
+            if (u.size !== tam) return null;
+            var quienes = sub.map(function (a) { return libres[a]; }), k = 0;
+            for (var j = 0; j < n; j++) {
+              if (quienes.indexOf(j) >= 0) continue;
+              k += E.dejaSolo(j, function (x) { return !u.has(eje === 0 ? B.fila(x) : B.col(x)); });
+            }
+            return k ? { tec: "pair", personas: quienes, eje: eje === 0 ? "fila" : "columna", lineas: Array.from(u), quitadas: k } : null;
+          });
+          if (res) return res;
+        }
+      }
+      return null;
+    },
+    xblock: function (E) {
+      var B = E.B, n = E.n.length, N = B.N;
+      for (var eje = 0; eje < 2; eje++) {
+        var lineas = [];
+        for (var L = 0; L < N; L++) lineas.push(L);
+        var quienEn = lineas.map(function (L) {
+          var s = new Set();
+          for (var i = 0; i < n; i++) {
+            for (var t = 0; t < N; t++) {
+              var x = eje === 0 ? L * N + t : t * N + L;
+              if (E.c[i][x]) { s.add(i); break; }
+            }
+          }
+          return s;
+        });
+        for (var tam = 2; tam <= 3; tam++) {
+          var res = subconjuntos(N, tam, function (sub) {
+            var u = new Set();
+            sub.forEach(function (L) { quienEn[L].forEach(function (i) { u.add(i); }); });
+            if (u.size !== tam) return null;
+            var k = 0;
+            u.forEach(function (i) {
+              k += E.dejaSolo(i, function (x) { return sub.indexOf(eje === 0 ? B.fila(x) : B.col(x)) >= 0; });
+            });
+            return k ? { tec: "xblock", personas: Array.from(u), eje: eje === 0 ? "fila" : "columna", lineas: sub.slice(), quitadas: k } : null;
+          });
+          if (res) return res;
+        }
+      }
+      return null;
+    },
+    last: function (E) {
+      var n = E.n.length;
+      for (var i = 0; i < n; i++) {
+        if (E.colocada[i]) continue;
+        var cs = E.celdas(i);
+        for (var t = 0; t < cs.length; t++) {
+          var prueba = E.copia();
+          prueba.dejaSolo(i, function (x) { return x === cs[t]; });
+          if (propagar(prueba, BASICAS, 200)) {
+            E.quita(i, cs[t]);
+            return { tec: "last", persona: i, celda: cs[t], quitadas: 1 };
+          }
+        }
+      }
+      return null;
+    }
+  };
+
+  function subconjuntos(total, tam, fn) {
+    var sub = [];
+    function rec(desde) {
+      if (sub.length === tam) return fn(sub.slice());
+      for (var a = desde; a < total; a++) {
+        sub.push(a);
+        var r = rec(a + 1);
+        sub.pop();
+        if (r) return r;
+      }
+      return null;
+    }
+    return rec(0);
+  }
+
+  // Aplica técnicas hasta que no avance; devuelve true si llega a contradicción.
+  function propagar(E, permitidas, limite) {
+    for (var paso = 0; paso < limite; paso++) {
+      if (E.contradiccion()) return true;
+      var avance = false;
+      for (var t = 0; t < permitidas.length; t++) {
+        if (TECNICAS[permitidas[t]](E)) { avance = true; break; }
+      }
+      if (!avance) return E.contradiccion();
+    }
+    return E.contradiccion();
+  }
+
+  function resolver(B, K, dificultad) {
+    var permitidas = PERMITIDAS[dificultad] || PERMITIDAS.dificil;
+    var E = preparar(B, K);
+    var pasos = [{ tec: "setup" }];
+    var fijasAlEmpezar = 0;
+    for (var i = 0; i < E.n.length; i++) if (E.n[i] === 1) fijasAlEmpezar++;
+    var usadas = {};
+    var contradiccion = false;
+    for (var vuelta = 0; vuelta < 2000; vuelta++) {
+      if (E.contradiccion()) { contradiccion = true; break; }
+      var paso = null;
+      for (var t = 0; t < permitidas.length && !paso; t++) paso = TECNICAS[permitidas[t]](E);
+      if (!paso) break;
+      pasos.push(paso);
+      usadas[paso.tec] = (usadas[paso.tec] || 0) + 1;
+    }
+    // Las colocaciones que queden por anotar (personas ya fijadas)
+    for (i = 0; i < E.n.length; i++) if (!E.colocada[i] && E.n[i] === 1) { E.colocada[i] = true; E.orden.push(i); }
+    var resuelto = !contradiccion && E.resuelto();
+    var pos = resuelto ? E.c.map(function (a) { return a.indexOf(1); }) : null;
+    var asesino = resuelto ? asesinoDe(B, K, pos) : -1;
+    if (resuelto) pasos.push({ tec: "verdict", asesino: asesino });
+    var avanzadas = AVANZADAS.filter(function (a) { return usadas[a]; });
+    return {
+      resuelto: resuelto, contradiccion: contradiccion, pasos: pasos, usadas: usadas, avanzadas: avanzadas,
+      orden: E.orden.slice(), fijasAlEmpezar: fijasAlEmpezar, pos: pos, asesino: asesino,
+      atascadas: resuelto ? [] : E.n.map(function (c, i) { return c > 1 ? i : -1; }).filter(function (i) { return i >= 0; })
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Generador                                                           */
+  /* ------------------------------------------------------------------ */
+  var PESOS = {
+    facil:   { room: 4, on: 3, onlyon: 3, beside: 3.5, onlyBeside: 1.5, with: 2.5, alonewith: 2.5, alone: 3, cornerRoom: 1,
+               inCorner: 1, notCorner: 0.6, absRow: 1, absCol: 0.3, rowOffset: 0.6, colOffset: 0, notbeside: 0.4, notRoom: 0.8, orroom: 0.3 },
+    medio:   { room: 2, on: 2.5, onlyon: 3, beside: 4, onlyBeside: 2, with: 2, alonewith: 2.2, alone: 2, cornerRoom: 1.2,
+               inCorner: 1.5, notCorner: 1.2, absRow: 1, absCol: 0.4, rowOffset: 0.8, colOffset: 0, notbeside: 1, notRoom: 1.2, orroom: 0.5 },
+    dificil: { room: 1.2, on: 1.8, onlyon: 3, beside: 4, onlyBeside: 2, with: 1, alonewith: 2, alone: 1.8, cornerRoom: 1.2,
+               inCorner: 1.5, notCorner: 1.8, absRow: 0.8, absCol: 0.4, rowOffset: 1, colOffset: 0, notbeside: 2.2, notRoom: 1.4, orroom: 0.6 }
+  };
+  var POSICIONALES = { absCol: 1, rowOffset: 1, colOffset: 1 };
+
+  function esPosicional(B, a) {
+    return !!POSICIONALES[a.t] || (a.t === "absRow" && !B.def.grupos);
+  }
+
+  // Todas las pistas ciertas para la persona i en la solución pos, con su peso.
+  function pistasCiertas(B, K, pos, i, pesos) {
+    if (i === K.victima) return [];
+    var x = pos[i], e = B.estanciaDe[x], n = pos.length, V = K.victima, j;
+    var tipos = B.def.tipos;
+    var enE = []; for (j = 0; j < n; j++) if (B.estanciaDe[pos[j]] === e) enE.push(j);
+    var out = [];
+    function mete(clave, atomo, peso) { if (peso > 0) out.push({ clave: clave, atomo: atomo, peso: peso }); }
+    mete("room", { t: "room", room: e }, pesos.room);
+    var otras = B.estancias.filter(function (o) { return o !== e && B.celdasDe[o].length; });
+    otras.forEach(function (o) {
+      mete("notRoom", { t: "notRoom", room: o }, pesos.notRoom / otras.length);
+      mete("orroom", { t: "orroom", rooms: [e, o] }, pesos.orroom / otras.length);
+    });
+    var tipo = B.tipoEn[x];
+    if (tipo && !tipos[tipo].bloquea) {
+      mete("on", { t: "on", obj: tipo }, pesos.on);
+      var nadieMas = true;
+      for (j = 0; j < n; j++) if (j !== i && B.tipoEn[pos[j]] === tipo) nadieMas = false;
+      if (nadieMas) mete("onlyon", { t: "onlyon", obj: tipo }, pesos.onlyon);
+    }
+    var junto = Array.from(B.junto[x]);
+    junto.forEach(function (t) {
+      mete("beside", { t: "beside", obj: t }, pesos.beside / junto.length);
+      var solo = true;
+      for (j = 0; j < n; j++) if (j !== i && B.junto[pos[j]].has(t)) solo = false;
+      if (solo) mete("onlyBeside", { t: "onlyBeside", obj: t }, pesos.onlyBeside / junto.length);
+    });
+    var noJunto = Array.from(B.tiposDe[e]).filter(function (t) { return !B.junto[x].has(t); });
+    noJunto.forEach(function (t) { mete("notbeside", { t: "notbeside", obj: t }, pesos.notbeside / noJunto.length); });
+    var acompanantes = enE.filter(function (j) { return j !== i && j !== V; });
+    if (acompanantes.length) mete("with", { t: "with", other: K.ids[acompanantes[0]] }, pesos.with);
+    if (enE.length === 2 && acompanantes.length === 1 && caben(B, e, 3))
+      mete("alonewith", { t: "alonewith", other: K.ids[acompanantes[0]] }, pesos.alonewith);
+    if (enE.length === 1 && caben(B, e, 2)) {
+      mete("alone", { t: "alone" }, pesos.alone);
+      if (B.esquina[x]) mete("cornerRoom", { t: "cornerRoom" }, pesos.cornerRoom);
+    }
+    if (B.esquina[x]) mete("inCorner", { t: "inCorner" }, pesos.inCorner);
+    else mete("notCorner", { t: "notCorner" }, pesos.notCorner);
+    var f = B.fila(x), c = B.col(x), N = B.N;
+    if (B.def.grupos || f === 0 || f === N - 1) mete("absRow", { t: "absRow", g: B.grupo[f] }, pesos.absRow / (B.def.grupos ? 3 : 6));
+    if (c === 0 || c === N - 1) mete("absCol", { t: "absCol", col: c }, pesos.absCol / 6);
+    var otrosNoV = []; for (j = 0; j < n; j++) if (j !== i && j !== V) otrosNoV.push(j);
+    otrosNoV.forEach(function (j) {
+      var dg = B.grupo[f] - B.grupo[B.fila(pos[j])], dc = c - B.col(pos[j]);
+      if (dg) mete("rowOffset", { t: "rowOffset", other: K.ids[j], d: dg }, pesos.rowOffset * 0.15 / otrosNoV.length);
+      if (dc) mete("colOffset", { t: "colOffset", other: K.ids[j], d: dc }, pesos.colOffset * 0.15 / otrosNoV.length);
+    });
+    return out;
+  }
+
+  var INCOMPATIBLES = [["on", "onlyon"], ["with", "alonewith"], ["alone", "cornerRoom"], ["alone", "alonewith"], ["alone", "with"],
+    ["room", "orroom"], ["room", "notRoom"], ["inCorner", "cornerRoom"], ["inCorner", "notCorner"], ["beside", "onlyBeside"],
+    ["room", "absRow"]];
+  function compatible(lista, a) {
+    for (var k = 0; k < lista.length; k++) {
+      var b = lista[k];
+      if (b.t === a.t) return false;
+      for (var q = 0; q < INCOMPATIBLES.length; q++) {
+        var par = INCOMPATIBLES[q];
+        if ((par[0] === a.t && par[1] === b.t) || (par[1] === a.t && par[0] === b.t)) return false;
+      }
+    }
+    return true;
+  }
+
+  function colocarSolucion(B, n, V, A, lugar, R) {
+    var celdasL = B.celdasDe[lugar].slice();
+    var pares = [];
+    for (var a = 0; a < celdasL.length; a++)
+      for (var b = 0; b < celdasL.length; b++)
+        if (a !== b && B.fila(celdasL[a]) !== B.fila(celdasL[b]) && B.col(celdasL[a]) !== B.col(celdasL[b])) pares.push([celdasL[a], celdasL[b]]);
+    R.barajar(pares);
+    var fuera = B.libres.filter(function (x) { return B.estanciaDe[x] !== lugar; });
+    for (var p = 0; p < Math.min(pares.length, 40); p++) {
+      var pos = new Array(n).fill(-1);
+      pos[V] = pares[p][0]; pos[A] = pares[p][1];
+      var fu = {}, cu = {};
+      fu[B.fila(pos[V])] = cu[B.col(pos[V])] = 1;
+      fu[B.fila(pos[A])] = 1; cu[B.col(pos[A])] = 1;
+      var resto = [];
+      for (var i = 0; i < n; i++) if (i !== V && i !== A) resto.push(i);
+      R.barajar(resto);
+      var intentos = 0;
+      var ok = (function rec(k) {
+        if (++intentos > 20000) return false;
+        if (k === resto.length) return true;
+        var ops = R.barajar(fuera.filter(function (x) { return !fu[B.fila(x)] && !cu[B.col(x)]; }));
+        for (var t = 0; t < ops.length; t++) {
+          var x = ops[t];
+          pos[resto[k]] = x; fu[B.fila(x)] = 1; cu[B.col(x)] = 1;
+          if (rec(k + 1)) return true;
+          fu[B.fila(x)] = 0; cu[B.col(x)] = 0; pos[resto[k]] = -1;
+        }
+        return false;
+      })(0);
+      if (ok) return pos;
+    }
+    return null;
+  }
+
+  // Orden de lectura dentro de cada pista: primero dónde estaba, luego con quién y qué tenía cerca, y al final lo negativo
+  var ORDEN_LECTURA = ["room", "orroom", "absRow", "absCol", "on", "onlyon", "with", "alonewith", "alone", "cornerRoom",
+    "beside", "onlyBeside", "inCorner", "rowOffset", "colOffset", "notRoom", "notbeside", "notCorner"];
+  function ordenarAtomos(K) {
+    K.atomos.forEach(function (l) {
+      l.sort(function (a, b) { return ORDEN_LECTURA.indexOf(a.t) - ORDEN_LECTURA.indexOf(b.t); });
+    });
+  }
+
+  function copiaAtomos(at) { return at.map(function (l) { return l.map(function (a) { return JSON.parse(JSON.stringify(a)); }); }); }
+
+  function evaluar(B, K, dificultad, opciones) {
+    var c = contarSoluciones(B, K, { tope: 2, presupuesto: opciones.presupuesto });
+    if (c.cuantas !== 1 || c.abortado) return { unica: false, conteo: c };
+    var r = resolver(B, K, dificultad);
+    return { unica: true, conteo: c, res: r, ok: r.resuelto };
+  }
+
+  // parametros: { tablero (def), personas: [{id, ...}], victima, asesino, lugar, dificultad, semilla, intentos, generales }
+  function generar(parametros) {
+    var B = parametros.B || crearTablero(parametros.tablero);
+    var ids = parametros.personas.map(function (p) { return p.id; });
+    var idx = {}; ids.forEach(function (id, i) { idx[id] = i; });
+    var n = ids.length;
+    if (n !== B.N) throw new Error("Hace falta una persona por fila: " + B.N + " personas, no " + n);
+    var V = idx[parametros.victima], A = idx[parametros.asesino];
+    var dif = parametros.dificultad;
+    var pesos = Object.assign({}, PESOS[dif], (B.def.pesos || {}));
+    var presupuesto = parametros.presupuesto || 60000;
+    var semilla0 = parametros.semilla || 1;
+    var maxIntentos = parametros.intentos || 400;
+    var registro = { probadas: 0, motivos: {} };
+    function motivo(m) { registro.motivos[m] = (registro.motivos[m] || 0) + 1; }
+
+    for (var s = semilla0; s < semilla0 + maxIntentos; s++) {
+      registro.probadas++;
+      var R = azar(s * 7919 + 17);
+      var pos = colocarSolucion(B, n, V, A, parametros.lugar, R);
+      if (!pos) { motivo("sin colocación"); continue; }
+      var K = { ids: ids, idx: idx, victima: V, atomos: [], generales: [] };
+      var cierto = function (i) { return pistasCiertas(B, K, pos, i, pesos); };
+      // Pista inicial de cada sospechoso
+      for (var i = 0; i < n; i++) {
+        if (i === V) { K.atomos.push([]); continue; }
+        var el = R.ponderado(cierto(i));
+        var lista = el ? [el.atomo] : [];
+        if (el && (el.clave === "with" && R() < 0.5 || el.clave === "alone" && R() < 0.4)) lista.push({ t: "room", room: B.estanciaDe[pos[i]] });
+        K.atomos.push(lista);
+      }
+      // Refinado: añadir pistas hasta que haya una sola solución y se pueda deducir
+      var listo = false;
+      for (var vuelta = 0; vuelta < 30 && !listo; vuelta++) {
+        var c = contarSoluciones(B, K, { tope: 2, presupuesto: presupuesto });
+        var alt = null;
+        if (c.cuantas >= 2) alt = c.soluciones[0].join() === pos.join() ? c.soluciones[1] : c.soluciones[0];
+        if (c.cuantas >= 2 || c.abortado) {
+          var distintas = [];
+          for (i = 0; i < n; i++) if (i !== V && (!alt || alt[i] !== pos[i])) distintas.push(i);
+          R.barajar(distintas);
+          var puesta = false;
+          for (var t = 0; t < distintas.length && !puesta; t++) {
+            var p = distintas[t];
+            var ops = cierto(p).filter(function (o) {
+              if (alt && atomoCierto(B, K, o.atomo, p, alt)) return false;
+              return compatible(K.atomos[p], o.atomo);
+            });
+            if (!ops.length) continue;
+            if (K.atomos[p].length >= 2) {
+              // cambia una de sus pistas por otra que distinga
+              var opsCambio = cierto(p).filter(function (o) { return !alt || !atomoCierto(B, K, o.atomo, p, alt); });
+              if (!opsCambio.length) continue;
+              K.atomos[p].splice(R.entero(K.atomos[p].length), 1);
+              var nueva = R.ponderado(opsCambio.filter(function (o) { return compatible(K.atomos[p], o.atomo); }));
+              if (nueva) K.atomos[p].push(nueva.atomo);
+              puesta = !!nueva;
+            } else {
+              K.atomos[p].push(R.ponderado(ops).atomo);
+              puesta = true;
+            }
+          }
+          if (!puesta) break;
+          continue;
+        }
+        var r = resolver(B, K, dif);
+        if (r.resuelto) { listo = true; break; }
+        var atascadas = R.barajar(r.atascadas.filter(function (i) { return i !== V; }));
+        var anadida = false;
+        for (var q = 0; q < atascadas.length && !anadida; q++) {
+          var pp = atascadas[q];
+          if (K.atomos[pp].length >= 2) continue;
+          var o2 = R.ponderado(cierto(pp).filter(function (o) { return compatible(K.atomos[pp], o.atomo); }));
+          if (o2) { K.atomos[pp].push(o2.atomo); anadida = true; }
+        }
+        if (!anadida) {
+          // todas las atascadas tienen dos pistas: cambia una
+          var pq = atascadas.length ? atascadas[0] : -1;
+          if (pq < 0) break;
+          K.atomos[pq].splice(R.entero(K.atomos[pq].length), 1);
+          var o3 = R.ponderado(cierto(pq).filter(function (o) { return compatible(K.atomos[pq], o.atomo); }));
+          if (o3) K.atomos[pq].push(o3.atomo);
+        }
+      }
+      if (!listo) { motivo("no se cerró en 30 vueltas"); continue; }
+
+      // Poda: quitar pistas que sobran (cada sospechoso conserva al menos una)
+      var evalua = function () { var e = evaluar(B, K, dif, { presupuesto: presupuesto }); return e.unica && e.ok; };
+      var lugares = [];
+      for (i = 0; i < n; i++) for (var k = 0; k < K.atomos[i].length; k++) lugares.push([i, k]);
+      R.barajar(lugares);
+      lugares.forEach(function (lk) {
+        var pi = lk[0];
+        if (K.atomos[pi].length <= 1) return;
+        var guardado = K.atomos[pi].slice();
+        var a = guardado[Math.min(lk[1], guardado.length - 1)];
+        K.atomos[pi] = guardado.filter(function (b) { return b !== a; });
+        if (!evalua()) K.atomos[pi] = guardado;
+      });
+      // Debilitar pistas fuertes si sigue funcionando
+      var debiles = { onlyon: "on", onlyBeside: "beside", alonewith: "with", cornerRoom: "inCorner" };
+      for (i = 0; i < n; i++) {
+        for (k = 0; k < K.atomos[i].length; k++) {
+          var a0 = K.atomos[i][k];
+          if (!debiles[a0.t]) continue;
+          var copia = JSON.parse(JSON.stringify(a0)); copia.t = debiles[a0.t];
+          K.atomos[i][k] = copia;
+          if (!evalua()) K.atomos[i][k] = a0;
+        }
+      }
+      // Pista general opcional: solo si hace falta
+      if (parametros.generales !== false && R() < 0.5) {
+        var tiposOcup = Object.keys(B.def.tipos).filter(function (t) { return !B.def.tipos[t].bloquea && B.def.tipos[t].general !== false; });
+        var candG = tiposOcup.map(function (t) { return { t: "oneOnType", obj: t }; });
+        candG.push({ t: "noEmptyRoom" });
+        candG = candG.filter(function (g) { return generalCierta(B, K, g, pos); });
+        if (candG.length) {
+          var G = R.uno(candG);
+          var antes = copiaAtomos(K.atomos);
+          K.generales = [G];
+          var quitadas = 0;
+          R.barajar(lugares.slice()).forEach(function (lk) {
+            var pi = lk[0];
+            if (K.atomos[pi].length <= 1) return;
+            var guardado = K.atomos[pi].slice();
+            K.atomos[pi] = guardado.slice(0, guardado.length - 1);
+            if (evalua()) quitadas++; else K.atomos[pi] = guardado;
+          });
+          K.generales = [];
+          var sinG = evalua();
+          K.generales = [G];
+          if (!quitadas || sinG) { K.generales = []; K.atomos = antes; }
+        }
+      }
+
+      // Filtros de calidad
+      var fin = evaluar(B, K, dif, { presupuesto: presupuesto * 4 });
+      if (!fin.unica || !fin.ok) { motivo("final no válido"); continue; }
+      var res = fin.res;
+      if (res.fijasAlEmpezar > (dif === "facil" ? 2 : 1)) { motivo("demasiadas fijas al empezar"); continue; }
+      var nPos = 0;
+      K.atomos.forEach(function (l) { l.forEach(function (a) { if (esPosicional(B, a)) nPos++; }); });
+      if (nPos > (dif === "dificil" ? 2 : 1)) { motivo("demasiadas pistas de posición"); continue; }
+      if (res.orden.indexOf(V) < n - 2) { motivo("víctima colocada pronto"); continue; }
+      if (dif === "facil" && res.avanzadas.length) { motivo("fácil con técnica avanzada"); continue; }
+      if (dif === "medio" && !(res.usadas.must || res.usadas.pair)) { motivo("medio demasiado directo"); continue; }
+      if (dif === "dificil" && !res.avanzadas.length) { motivo("difícil sin técnica avanzada"); continue; }
+      if (dif === "dificil" && ((res.usadas.last || 0) > 3 || (res.usadas.pair || 0) + (res.usadas.xblock || 0) + (res.usadas.last || 0) > 6)) {
+        motivo("difícil con demasiado tanteo"); continue;
+      }
+      if (dif === "medio" && (res.usadas.pair || 0) > 3) { motivo("medio con demasiadas parejas"); continue; }
+      ordenarAtomos(K);
+      if (res.asesino !== A) { motivo("asesino distinto"); continue; }
+      return { ok: true, semilla: s, B: B, K: K, pos: pos, resolucion: res, registro: registro };
+    }
+    return { ok: false, registro: registro };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Textos en español                                                   */
+  /* ------------------------------------------------------------------ */
+  var NUM = ["cero", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
+  var NUM_M = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
+
+  function nombreMedio(p) { return p.medio || p.nombre; }
+  function deNombre(p) {
+    var m = nombreMedio(p);
+    return m.indexOf("el ") === 0 ? "del " + m.slice(3) : "de " + m;
+  }
+  function aObjeto(un) { return un.indexOf("el ") === 0 ? "al " + un.slice(3) : "a " + un; }
+  function predicado(B, personas, idx, persona, a) {
+    var tipos = B.def.tipos, est = B.def.estancias, g = persona.genero === "m" ? 0 : 1;
+    var otro = a.other ? personas[idx[a.other]] : null;
+    var T = a.obj ? tipos[a.obj] : null;
+    switch (a.t) {
+      case "room": return "estaba " + est[a.room].en;
+      case "orroom": return "estaba " + est[a.rooms[0]].en + " o " + est[a.rooms[1]].en;
+      case "notRoom": return "no estaba " + est[a.room].en;
+      case "on": return "estaba " + T.sobre[g];
+      case "onlyon": return "era la única persona " + T.sobre[1];
+      case "beside": return "estaba junto " + aObjeto(T.un);
+      case "notbeside": return "no estaba junto " + aObjeto(T.un);
+      case "onlyBeside": return "era la única persona junto " + aObjeto(T.un);
+      case "with": return "estaba con " + nombreMedio(otro);
+      case "alonewith": return "estaba a solas con " + nombreMedio(otro);
+      case "alone": return "no estaba con nadie";
+      case "cornerRoom": return "estaba " + (g ? "sola" : "solo") + " en una esquina";
+      case "inCorner": return "estaba en una esquina";
+      case "notCorner": return "no estaba en una esquina";
+      case "absRow":
+        if (B.def.grupos) return "estaba " + B.def.grupos.en[a.g];
+        return "estaba en la fila " + (a.g + 1);
+      case "absCol":
+        if (B.def.columnas && B.def.columnas[a.col]) return "estaba " + B.def.columnas[a.col];
+        return "estaba en la columna " + "ABCDEFGHIJ"[a.col];
+      case "rowOffset": {
+        var u = B.def.grupos ? B.def.grupos.unidad : ["fila", "filas"];
+        var d = Math.abs(a.d);
+        return "estaba " + NUM[d] + " " + (d === 1 ? u[0] : u[1]) + (a.d < 0 ? " por encima " : " por debajo ") + deNombre(otro);
+      }
+      case "colOffset": {
+        var dc = Math.abs(a.d);
+        return "estaba " + NUM[dc] + " " + (dc === 1 ? "casilla" : "casillas") + (a.d < 0 ? " a la izquierda " : " a la derecha ") + deNombre(otro);
+      }
+    }
+    return "";
+  }
+  function textoPista(B, personas, idx, i, atomos) {
+    var p = personas[i];
+    var partes = atomos.map(function (a) { return predicado(B, personas, idx, p, a); });
+    if (!partes.length) return "";
+    var frase = partes[0];
+    for (var k = 1; k < partes.length; k++) {
+      var sig = partes[k];
+      if (frase.indexOf("estaba ") === 0 && sig.indexOf("estaba ") === 0 && frase.indexOf(" y ") < 0) sig = sig.slice(7);
+      frase += " y " + sig;
+    }
+    return p.nombre + " " + frase + ".";
+  }
+  function textoGeneral(B, g) {
+    if (g.t === "oneOnType") return "Solo una persona estaba " + B.def.tipos[g.obj].sobre[1].replace(/^sentada /, "").replace(/^tumbada /, "") + ".";
+    if (g.t === "noEmptyRoom") return "No había ninguna estancia vacía.";
+    return "";
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Exportar e importar casos                                           */
+  /* ------------------------------------------------------------------ */
+  function exportarCaso(gen, extra) {
+    var B = gen.B, K = gen.K, personas = extra.personas;
+    var aRC = function (x) { return [B.fila(x), B.col(x)]; };
+    var sol = {};
+    K.ids.forEach(function (id, i) { sol[id] = aRC(gen.pos[i]); });
+    var nombre = function (i) { return K.ids[i]; };
+    var pasos = gen.resolucion.pasos.map(function (p) {
+      var o = { tec: p.tec };
+      if (p.persona !== undefined) o.persona = nombre(p.persona);
+      if (p.personas) o.personas = p.personas.map(nombre);
+      if (p.con !== undefined) o.con = nombre(p.con);
+      if (p.porque !== undefined) o.porque = nombre(p.porque);
+      if (p.por !== undefined) o.por = nombre(p.por);
+      if (p.asesino !== undefined && p.asesino >= 0) o.asesino = nombre(p.asesino);
+      if (p.celda !== undefined) o.celda = aRC(p.celda);
+      if (p.estancia !== undefined) o.estancia = p.estancia;
+      if (p.eje) { o.eje = p.eje; }
+      if (p.lineas) o.lineas = p.lineas;
+      if (p.fila !== undefined) o.fila = p.fila;
+      if (p.columna !== undefined) o.columna = p.columna;
+      if (p.quitadas !== undefined) o.quitadas = p.quitadas;
+      return o;
+    });
+    return Object.assign({}, extra.meta || {}, {
+      dificultad: extra.dificultad,
+      semilla: gen.semilla,
+      tablero: B.def,
+      personas: personas,
+      victima: K.ids[K.victima],
+      asesino: K.ids[gen.resolucion.asesino],
+      lugar: B.estanciaDe[gen.pos[K.victima]],
+      reglaVictima: "La víctima estaba a solas con su asesino.",
+      pistas: K.ids.map(function (id, i) {
+        return { persona: id, atomos: K.atomos[i], texto: textoPista(B, personas, K.idx, i, K.atomos[i]) };
+      }).filter(function (p) { return p.atomos.length; }),
+      generales: K.generales.map(function (g) { return { atomo: g, texto: textoGeneral(B, g) }; }),
+      solucion: sol,
+      resolucion: {
+        pasos: pasos,
+        tecnicas: gen.resolucion.usadas,
+        avanzadas: gen.resolucion.avanzadas,
+        orden: gen.resolucion.orden.map(nombre),
+        fijasAlEmpezar: gen.resolucion.fijasAlEmpezar
+      }
+    });
+  }
+  function importarCaso(caso) {
+    var B = crearTablero(caso.tablero);
+    var ids = caso.personas.map(function (p) { return p.id; });
+    var idx = {}; ids.forEach(function (id, i) { idx[id] = i; });
+    var atomos = ids.map(function () { return []; });
+    caso.pistas.forEach(function (p) { atomos[idx[p.persona]] = p.atomos; });
+    var K = { ids: ids, idx: idx, victima: idx[caso.victima], atomos: atomos, generales: (caso.generales || []).map(function (g) { return g.atomo; }) };
+    var pos = ids.map(function (id) { var rc = caso.solucion[id]; return rc[0] * B.N + rc[1]; });
+    return { B: B, K: K, pos: pos };
+  }
+
+  return {
+    azar: azar, crearTablero: crearTablero, caben: caben,
+    unarioOk: unarioOk, atomoCierto: atomoCierto, solucionValida: solucionValida, asesinoDe: asesinoDe,
+    contarSoluciones: contarSoluciones, resolver: resolver, generar: generar,
+    textoPista: textoPista, textoGeneral: textoGeneral, predicado: predicado,
+    exportarCaso: exportarCaso, importarCaso: importarCaso,
+    BASICAS: BASICAS, AVANZADAS: AVANZADAS, PERMITIDAS: PERMITIDAS, PESOS: PESOS
+  };
+}));
+
+</script>
+<script>
+window.CUADERNO = {"titulo":"Cuaderno de casos","dedicatoria":"","entradilla":"Tres crímenes en un edificio de vecinos. En cada uno hay una víctima y alguien que estaba a solas con ella. Descubre quién.","grupos":[{"titulo":"El edificio","casos":[{"numero":1,"caso":{"id":"edificio-facil","titulo":"Ronda de inspección","historia":"Doña Olga, la dueña del edificio, ha venido a hacer su ronda de inspección y no ha vuelto a salir. ¿Quién estaba a solas con ella?","remate":"Doña Pilar llevaba años quejándose de la escalera. Ya no se quejará más.","dificultad":"facil","semilla":2,"tablero":{"N":10,"mapa":["X  ai ai ai es es ad ad ad X","ai ai ai ai es es ad ad ad ad","2i 2i 2i 2i es es 2d 2d 2d 2d","2i 2i 2i 2i es es 2d 2d 2d 2d","1i 1i 1i 1i es es 1d 1d 1d 1d","1i 1i 1i 1i es es 1d 1d 1d 1d","bi bi bi bi es es bd bd bd bd","bi bi bi bi es es bd bd bd bd","tr tr tr tr es es la la la la","tr tr tr tr es es la la la la"],"estancias":{"ai":{"nombre":"Ático izq.","en":"en el ático izquierda"},"ad":{"nombre":"Ático der.","en":"en el ático derecha"},"2i":{"nombre":"2º izq.","en":"en el 2º izquierda"},"2d":{"nombre":"2º der.","en":"en el 2º derecha"},"1i":{"nombre":"1º izq.","en":"en el 1º izquierda"},"1d":{"nombre":"1º der.","en":"en el 1º derecha"},"bi":{"nombre":"Bajo izq.","en":"en el bajo izquierda"},"bd":{"nombre":"Bajo der.","en":"en el bajo derecha"},"es":{"nombre":"Escalera","en":"en la escalera"},"tr":{"nombre":"Trasteros","en":"en los trasteros"},"la":{"nombre":"Sala de lavadoras","en":"en la sala de lavadoras"}},"tipos":{"cama":{"bloquea":false,"un":"una cama","sobre":["en una cama","en una cama"]},"sofa":{"bloquea":false,"un":"un sofá","sobre":["sentado en un sofá","sentada en un sofá"]},"silla":{"bloquea":false,"junto":false,"un":"una silla","sobre":["sentado en una silla","sentada en una silla"]},"banco":{"bloquea":false,"un":"el banco","sobre":["sentado en el banco","sentada en el banco"],"general":false},"felpudo":{"bloquea":false,"junto":false,"un":"el felpudo","sobre":["sobre el felpudo","sobre el felpudo"],"general":false},"planta":{"bloquea":true,"un":"una planta"},"mesa":{"bloquea":true,"un":"una mesa"},"tele":{"bloquea":true,"un":"una tele"},"estanteria":{"bloquea":true,"un":"una estantería"},"buzones":{"bloquea":true,"un":"los buzones"},"cajas":{"bloquea":true,"un":"unas cajas"},"bici":{"bloquea":true,"un":"una bici"},"lavadora":{"bloquea":true,"un":"una lavadora"},"tendedero":{"bloquea":true,"un":"un tendedero"}},"objetos":[{"tipo":"cama","celdas":[[1,1],[1,2]]},{"tipo":"planta","celdas":[[0,3]]},{"tipo":"sofa","celdas":[[1,7],[1,8]]},{"tipo":"tele","celdas":[[0,6]]},{"tipo":"cama","celdas":[[3,0],[3,1]]},{"tipo":"planta","celdas":[[2,3]]},{"tipo":"sofa","celdas":[[3,7],[3,8]]},{"tipo":"estanteria","celdas":[[2,9]]},{"tipo":"sofa","celdas":[[5,1],[5,2]]},{"tipo":"mesa","celdas":[[4,0]]},{"tipo":"silla","celdas":[[5,8]]},{"tipo":"mesa","celdas":[[5,9]]},{"tipo":"planta","celdas":[[4,6]]},{"tipo":"sofa","celdas":[[7,2],[7,3]]},{"tipo":"tele","celdas":[[6,0]]},{"tipo":"cama","celdas":[[7,7],[7,8]]},{"tipo":"planta","celdas":[[6,9]]},{"tipo":"felpudo","celdas":[[7,4]]},{"tipo":"buzones","celdas":[[7,5]]},{"tipo":"cajas","celdas":[[8,0],[9,0]]},{"tipo":"bici","celdas":[[8,3]]},{"tipo":"lavadora","celdas":[[8,9]]},{"tipo":"lavadora","celdas":[[9,9]]},{"tipo":"tendedero","celdas":[[9,6]]},{"tipo":"banco","celdas":[[8,7]]}],"grupos":{"filas":[0,0,1,1,2,2,3,3,4,4],"nombres":["Ático","2º","1º","Bajo","Sótano"],"en":["en el ático","en el 2º","en el 1º","en el bajo","en el sótano"],"unidad":["planta","plantas"]},"columnas":{"0":"junto a la fachada izquierda","9":"junto a la fachada derecha"},"pesos":{"colOffset":0}},"personas":[{"id":"ruiz","nombre":"El señor Ruiz","medio":"el señor Ruiz","inicial":"R","genero":"m","casa":"bi"},{"id":"tomas","nombre":"Tomás","inicial":"T","genero":"m","casa":"bd"},{"id":"pilar","nombre":"Doña Pilar","inicial":"P","genero":"f","casa":"1i"},{"id":"carmen","nombre":"Doña Carmen","inicial":"C","genero":"f","casa":"1d"},{"id":"ella","nombre":"Ana","inicial":"A","genero":"f","casa":"2i"},{"id":"el","nombre":"Luis","inicial":"L","genero":"m","casa":"2i"},{"id":"marisa","nombre":"Marisa","inicial":"M","genero":"f","casa":"2d"},{"id":"hugo","nombre":"Hugo","inicial":"H","genero":"m","casa":"ai"},{"id":"dani","nombre":"El Dani","medio":"el Dani","inicial":"D","genero":"m","casa":"ad"},{"id":"olga","nombre":"Doña Olga","inicial":"O","genero":"f","casa":null,"nota":"la dueña del edificio"}],"victima":"olga","asesino":"pilar","lugar":"es","reglaVictima":"La víctima estaba a solas con su asesino.","pistas":[{"persona":"ruiz","atomos":[{"t":"beside","obj":"tele"}],"texto":"El señor Ruiz estaba junto a una tele."},{"persona":"tomas","atomos":[{"t":"room","room":"1d"}],"texto":"Tomás estaba en el 1º derecha."},{"persona":"pilar","atomos":[{"t":"beside","obj":"buzones"}],"texto":"Doña Pilar estaba junto a los buzones."},{"persona":"carmen","atomos":[{"t":"on","obj":"sofa"}],"texto":"Doña Carmen estaba sentada en un sofá."},{"persona":"ella","atomos":[{"t":"beside","obj":"mesa"}],"texto":"Ana estaba junto a una mesa."},{"persona":"el","atomos":[{"t":"room","room":"2i"},{"t":"on","obj":"cama"}],"texto":"Luis estaba en el 2º izquierda y en una cama."},{"persona":"marisa","atomos":[{"t":"beside","obj":"sofa"}],"texto":"Marisa estaba junto a un sofá."},{"persona":"hugo","atomos":[{"t":"on","obj":"cama"}],"texto":"Hugo estaba en una cama."},{"persona":"dani","atomos":[{"t":"room","room":"ad"},{"t":"beside","obj":"tele"}],"texto":"El Dani estaba en el ático derecha y junto a una tele."}],"generales":[],"solucion":{"ruiz":[6,1],"tomas":[5,6],"pilar":[8,5],"carmen":[7,3],"ella":[4,9],"el":[3,0],"marisa":[2,8],"hugo":[1,2],"dani":[0,7],"olga":[9,4]},"resolucion":{"pasos":[{"tec":"setup"},{"tec":"line","persona":"el","fila":3,"quitadas":16},{"tec":"line","persona":"olga","eje":"fila","quitadas":65},{"tec":"line","persona":"marisa","eje":"fila","quitadas":11},{"tec":"line","persona":"pilar","eje":"fila","quitadas":2},{"tec":"single","persona":"pilar","celda":[8,5],"quitadas":1},{"tec":"line","persona":"ruiz","eje":"fila","quitadas":3},{"tec":"single","persona":"ruiz","celda":[6,1],"quitadas":5},{"tec":"single","persona":"el","celda":[3,0],"quitadas":1},{"tec":"line","persona":"dani","eje":"fila","quitadas":1},{"tec":"single","persona":"dani","celda":[0,7],"quitadas":6},{"tec":"single","persona":"marisa","celda":[2,8],"quitadas":6},{"tec":"single","persona":"ella","celda":[4,9],"quitadas":1},{"tec":"single","persona":"tomas","celda":[5,6],"quitadas":1},{"tec":"single","persona":"hugo","celda":[1,2],"quitadas":2},{"tec":"single","persona":"carmen","celda":[7,3],"quitadas":1},{"tec":"single","persona":"olga","celda":[9,4],"quitadas":0},{"tec":"verdict","asesino":"pilar"}],"tecnicas":{"line":6,"single":10},"avanzadas":[],"orden":["pilar","ruiz","el","dani","marisa","ella","tomas","hugo","carmen","olga"],"fijasAlEmpezar":0}}},{"numero":2,"caso":{"id":"edificio-medio","titulo":"Una queja de más","historia":"Doña Carmen ha subido a quejarse del ruido y nadie la ha vuelto a ver. ¿Quién estaba a solas con ella?","remate":"Menos mal que Ana y Luis no estaban en casa esa noche.","dificultad":"medio","semilla":133,"tablero":{"N":10,"mapa":["X  ai ai ai es es ad ad ad X","ai ai ai ai es es ad ad ad ad","2i 2i 2i 2i es es 2d 2d 2d 2d","2i 2i 2i 2i es es 2d 2d 2d 2d","1i 1i 1i 1i es es 1d 1d 1d 1d","1i 1i 1i 1i es es 1d 1d 1d 1d","bi bi bi bi es es bd bd bd bd","bi bi bi bi es es bd bd bd bd","tr tr tr tr es es la la la la","tr tr tr tr es es la la la la"],"estancias":{"ai":{"nombre":"Ático izq.","en":"en el ático izquierda"},"ad":{"nombre":"Ático der.","en":"en el ático derecha"},"2i":{"nombre":"2º izq.","en":"en el 2º izquierda"},"2d":{"nombre":"2º der.","en":"en el 2º derecha"},"1i":{"nombre":"1º izq.","en":"en el 1º izquierda"},"1d":{"nombre":"1º der.","en":"en el 1º derecha"},"bi":{"nombre":"Bajo izq.","en":"en el bajo izquierda"},"bd":{"nombre":"Bajo der.","en":"en el bajo derecha"},"es":{"nombre":"Escalera","en":"en la escalera"},"tr":{"nombre":"Trasteros","en":"en los trasteros"},"la":{"nombre":"Sala de lavadoras","en":"en la sala de lavadoras"}},"tipos":{"cama":{"bloquea":false,"un":"una cama","sobre":["en una cama","en una cama"]},"sofa":{"bloquea":false,"un":"un sofá","sobre":["sentado en un sofá","sentada en un sofá"]},"silla":{"bloquea":false,"junto":false,"un":"una silla","sobre":["sentado en una silla","sentada en una silla"]},"banco":{"bloquea":false,"un":"el banco","sobre":["sentado en el banco","sentada en el banco"],"general":false},"felpudo":{"bloquea":false,"junto":false,"un":"el felpudo","sobre":["sobre el felpudo","sobre el felpudo"],"general":false},"planta":{"bloquea":true,"un":"una planta"},"mesa":{"bloquea":true,"un":"una mesa"},"tele":{"bloquea":true,"un":"una tele"},"estanteria":{"bloquea":true,"un":"una estantería"},"buzones":{"bloquea":true,"un":"los buzones"},"cajas":{"bloquea":true,"un":"unas cajas"},"bici":{"bloquea":true,"un":"una bici"},"lavadora":{"bloquea":true,"un":"una lavadora"},"tendedero":{"bloquea":true,"un":"un tendedero"}},"objetos":[{"tipo":"cama","celdas":[[1,1],[1,2]]},{"tipo":"planta","celdas":[[0,3]]},{"tipo":"sofa","celdas":[[1,7],[1,8]]},{"tipo":"tele","celdas":[[0,6]]},{"tipo":"cama","celdas":[[3,0],[3,1]]},{"tipo":"planta","celdas":[[2,3]]},{"tipo":"sofa","celdas":[[3,7],[3,8]]},{"tipo":"estanteria","celdas":[[2,9]]},{"tipo":"sofa","celdas":[[5,1],[5,2]]},{"tipo":"mesa","celdas":[[4,0]]},{"tipo":"silla","celdas":[[5,8]]},{"tipo":"mesa","celdas":[[5,9]]},{"tipo":"planta","celdas":[[4,6]]},{"tipo":"sofa","celdas":[[7,2],[7,3]]},{"tipo":"tele","celdas":[[6,0]]},{"tipo":"cama","celdas":[[7,7],[7,8]]},{"tipo":"planta","celdas":[[6,9]]},{"tipo":"felpudo","celdas":[[7,4]]},{"tipo":"buzones","celdas":[[7,5]]},{"tipo":"cajas","celdas":[[8,0],[9,0]]},{"tipo":"bici","celdas":[[8,3]]},{"tipo":"lavadora","celdas":[[8,9]]},{"tipo":"lavadora","celdas":[[9,9]]},{"tipo":"tendedero","celdas":[[9,6]]},{"tipo":"banco","celdas":[[8,7]]}],"grupos":{"filas":[0,0,1,1,2,2,3,3,4,4],"nombres":["Ático","2º","1º","Bajo","Sótano"],"en":["en el ático","en el 2º","en el 1º","en el bajo","en el sótano"],"unidad":["planta","plantas"]},"columnas":{"0":"junto a la fachada izquierda","9":"junto a la fachada derecha"},"pesos":{"colOffset":0}},"personas":[{"id":"ruiz","nombre":"El señor Ruiz","medio":"el señor Ruiz","inicial":"R","genero":"m","casa":"bi"},{"id":"tomas","nombre":"Tomás","inicial":"T","genero":"m","casa":"bd"},{"id":"pilar","nombre":"Doña Pilar","inicial":"P","genero":"f","casa":"1i"},{"id":"carmen","nombre":"Doña Carmen","inicial":"C","genero":"f","casa":"1d"},{"id":"ella","nombre":"Ana","inicial":"A","genero":"f","casa":"2i"},{"id":"el","nombre":"Luis","inicial":"L","genero":"m","casa":"2i"},{"id":"marisa","nombre":"Marisa","inicial":"M","genero":"f","casa":"2d"},{"id":"hugo","nombre":"Hugo","inicial":"H","genero":"m","casa":"ai"},{"id":"dani","nombre":"El Dani","medio":"el Dani","inicial":"D","genero":"m","casa":"ad"},{"id":"olga","nombre":"Doña Olga","inicial":"O","genero":"f","casa":null,"nota":"la dueña del edificio"}],"victima":"carmen","asesino":"dani","lugar":"2i","reglaVictima":"La víctima estaba a solas con su asesino.","pistas":[{"persona":"ruiz","atomos":[{"t":"room","room":"bi"},{"t":"beside","obj":"sofa"}],"texto":"El señor Ruiz estaba en el bajo izquierda y junto a un sofá."},{"persona":"tomas","atomos":[{"t":"beside","obj":"tele"},{"t":"inCorner"}],"texto":"Tomás estaba junto a una tele y en una esquina."},{"persona":"pilar","atomos":[{"t":"room","room":"bd"},{"t":"beside","obj":"cama"}],"texto":"Doña Pilar estaba en el bajo derecha y junto a una cama."},{"persona":"ella","atomos":[{"t":"beside","obj":"buzones"}],"texto":"Ana estaba junto a los buzones."},{"persona":"el","atomos":[{"t":"absRow","g":0}],"texto":"Luis estaba en el ático."},{"persona":"marisa","atomos":[{"t":"room","room":"1i"}],"texto":"Marisa estaba en el 1º izquierda."},{"persona":"hugo","atomos":[{"t":"beside","obj":"lavadora"}],"texto":"Hugo estaba junto a una lavadora."},{"persona":"dani","atomos":[{"t":"beside","obj":"cama"},{"t":"notCorner"}],"texto":"El Dani estaba junto a una cama y no estaba en una esquina."},{"persona":"olga","atomos":[{"t":"alone"},{"t":"beside","obj":"mesa"}],"texto":"Doña Olga no estaba con nadie y estaba junto a una mesa."}],"generales":[],"solucion":{"ruiz":[7,1],"tomas":[1,6],"pilar":[6,7],"carmen":[2,0],"ella":[8,5],"el":[0,4],"marisa":[5,3],"hugo":[9,8],"dani":[3,2],"olga":[4,9]},"resolucion":{"pasos":[{"tec":"setup"},{"tec":"line","persona":"hugo","columna":8,"quitadas":15},{"tec":"alone","persona":"olga","por":"marisa","estancia":"1i","quitadas":2},{"tec":"single","persona":"olga","celda":[4,9],"quitadas":15},{"tec":"line","persona":"marisa","fila":5,"quitadas":8},{"tec":"victim","estancia":"2d","quitadas":4},{"tec":"victim","estancia":"tr","quitadas":5},{"tec":"must","persona":"pilar","porque":"tomas","celda":[7,6],"quitadas":1},{"tec":"single","persona":"pilar","celda":[6,7],"quitadas":18},{"tec":"single","persona":"ruiz","celda":[7,1],"quitadas":16},{"tec":"single","persona":"tomas","celda":[1,6],"quitadas":13},{"tec":"single","persona":"ella","celda":[8,5],"quitadas":8},{"tec":"single","persona":"hugo","celda":[9,8],"quitadas":1},{"tec":"line","persona":"el","fila":0,"quitadas":3},{"tec":"single","persona":"dani","celda":[3,2],"quitadas":7},{"tec":"single","persona":"el","celda":[0,4],"quitadas":1},{"tec":"single","persona":"carmen","celda":[2,0],"quitadas":1},{"tec":"single","persona":"marisa","celda":[5,3],"quitadas":0},{"tec":"verdict","asesino":"dani"}],"tecnicas":{"line":3,"alone":1,"single":10,"victim":2,"must":1},"avanzadas":[],"orden":["olga","pilar","ruiz","tomas","ella","hugo","dani","el","carmen","marisa"],"fijasAlEmpezar":0}}},{"numero":3,"caso":{"id":"edificio-dificil","titulo":"Centrifugado","historia":"Al señor Ruiz siempre se le ve poniendo lavadoras. Esta noche, alguien ha dejado de girar: Luis. ¿Quién estaba a solas con él?","remate":"Ana, lo sentimos mucho. El señor Ruiz tenía otro programa de centrifugado.","dificultad":"dificil","semilla":94,"tablero":{"N":10,"mapa":["X  ai ai ai es es ad ad ad X","ai ai ai ai es es ad ad ad ad","2i 2i 2i 2i es es 2d 2d 2d 2d","2i 2i 2i 2i es es 2d 2d 2d 2d","1i 1i 1i 1i es es 1d 1d 1d 1d","1i 1i 1i 1i es es 1d 1d 1d 1d","bi bi bi bi es es bd bd bd bd","bi bi bi bi es es bd bd bd bd","tr tr tr tr es es la la la la","tr tr tr tr es es la la la la"],"estancias":{"ai":{"nombre":"Ático izq.","en":"en el ático izquierda"},"ad":{"nombre":"Ático der.","en":"en el ático derecha"},"2i":{"nombre":"2º izq.","en":"en el 2º izquierda"},"2d":{"nombre":"2º der.","en":"en el 2º derecha"},"1i":{"nombre":"1º izq.","en":"en el 1º izquierda"},"1d":{"nombre":"1º der.","en":"en el 1º derecha"},"bi":{"nombre":"Bajo izq.","en":"en el bajo izquierda"},"bd":{"nombre":"Bajo der.","en":"en el bajo derecha"},"es":{"nombre":"Escalera","en":"en la escalera"},"tr":{"nombre":"Trasteros","en":"en los trasteros"},"la":{"nombre":"Sala de lavadoras","en":"en la sala de lavadoras"}},"tipos":{"cama":{"bloquea":false,"un":"una cama","sobre":["en una cama","en una cama"]},"sofa":{"bloquea":false,"un":"un sofá","sobre":["sentado en un sofá","sentada en un sofá"]},"silla":{"bloquea":false,"junto":false,"un":"una silla","sobre":["sentado en una silla","sentada en una silla"]},"banco":{"bloquea":false,"un":"el banco","sobre":["sentado en el banco","sentada en el banco"],"general":false},"felpudo":{"bloquea":false,"junto":false,"un":"el felpudo","sobre":["sobre el felpudo","sobre el felpudo"],"general":false},"planta":{"bloquea":true,"un":"una planta"},"mesa":{"bloquea":true,"un":"una mesa"},"tele":{"bloquea":true,"un":"una tele"},"estanteria":{"bloquea":true,"un":"una estantería"},"buzones":{"bloquea":true,"un":"los buzones"},"cajas":{"bloquea":true,"un":"unas cajas"},"bici":{"bloquea":true,"un":"una bici"},"lavadora":{"bloquea":true,"un":"una lavadora"},"tendedero":{"bloquea":true,"un":"un tendedero"}},"objetos":[{"tipo":"cama","celdas":[[1,1],[1,2]]},{"tipo":"planta","celdas":[[0,3]]},{"tipo":"sofa","celdas":[[1,7],[1,8]]},{"tipo":"tele","celdas":[[0,6]]},{"tipo":"cama","celdas":[[3,0],[3,1]]},{"tipo":"planta","celdas":[[2,3]]},{"tipo":"sofa","celdas":[[3,7],[3,8]]},{"tipo":"estanteria","celdas":[[2,9]]},{"tipo":"sofa","celdas":[[5,1],[5,2]]},{"tipo":"mesa","celdas":[[4,0]]},{"tipo":"silla","celdas":[[5,8]]},{"tipo":"mesa","celdas":[[5,9]]},{"tipo":"planta","celdas":[[4,6]]},{"tipo":"sofa","celdas":[[7,2],[7,3]]},{"tipo":"tele","celdas":[[6,0]]},{"tipo":"cama","celdas":[[7,7],[7,8]]},{"tipo":"planta","celdas":[[6,9]]},{"tipo":"felpudo","celdas":[[7,4]]},{"tipo":"buzones","celdas":[[7,5]]},{"tipo":"cajas","celdas":[[8,0],[9,0]]},{"tipo":"bici","celdas":[[8,3]]},{"tipo":"lavadora","celdas":[[8,9]]},{"tipo":"lavadora","celdas":[[9,9]]},{"tipo":"tendedero","celdas":[[9,6]]},{"tipo":"banco","celdas":[[8,7]]}],"grupos":{"filas":[0,0,1,1,2,2,3,3,4,4],"nombres":["Ático","2º","1º","Bajo","Sótano"],"en":["en el ático","en el 2º","en el 1º","en el bajo","en el sótano"],"unidad":["planta","plantas"]},"columnas":{"0":"junto a la fachada izquierda","9":"junto a la fachada derecha"},"pesos":{"colOffset":0}},"personas":[{"id":"ruiz","nombre":"El señor Ruiz","medio":"el señor Ruiz","inicial":"R","genero":"m","casa":"bi"},{"id":"tomas","nombre":"Tomás","inicial":"T","genero":"m","casa":"bd"},{"id":"pilar","nombre":"Doña Pilar","inicial":"P","genero":"f","casa":"1i"},{"id":"carmen","nombre":"Doña Carmen","inicial":"C","genero":"f","casa":"1d"},{"id":"ella","nombre":"Ana","inicial":"A","genero":"f","casa":"2i"},{"id":"el","nombre":"Luis","inicial":"L","genero":"m","casa":"2i"},{"id":"marisa","nombre":"Marisa","inicial":"M","genero":"f","casa":"2d"},{"id":"hugo","nombre":"Hugo","inicial":"H","genero":"m","casa":"ai"},{"id":"dani","nombre":"El Dani","medio":"el Dani","inicial":"D","genero":"m","casa":"ad"},{"id":"olga","nombre":"Doña Olga","inicial":"O","genero":"f","casa":null,"nota":"la dueña del edificio"}],"victima":"el","asesino":"ruiz","lugar":"la","reglaVictima":"La víctima estaba a solas con su asesino.","pistas":[{"persona":"ruiz","atomos":[{"t":"beside","obj":"lavadora"}],"texto":"El señor Ruiz estaba junto a una lavadora."},{"persona":"tomas","atomos":[{"t":"beside","obj":"cama"}],"texto":"Tomás estaba junto a una cama."},{"persona":"pilar","atomos":[{"t":"onlyon","obj":"cama"}],"texto":"Doña Pilar era la única persona en una cama."},{"persona":"carmen","atomos":[{"t":"inCorner"}],"texto":"Doña Carmen estaba en una esquina."},{"persona":"ella","atomos":[{"t":"room","room":"bd"},{"t":"onlyBeside","obj":"planta"}],"texto":"Ana estaba en el bajo derecha y era la única persona junto a una planta."},{"persona":"marisa","atomos":[{"t":"absRow","g":1},{"t":"with","other":"olga"}],"texto":"Marisa estaba en el 2º y con Doña Olga."},{"persona":"hugo","atomos":[{"t":"room","room":"ai"}],"texto":"Hugo estaba en el ático izquierda."},{"persona":"dani","atomos":[{"t":"rowOffset","other":"hugo","d":2}],"texto":"El Dani estaba dos plantas por debajo de Hugo."},{"persona":"olga","atomos":[{"t":"rowOffset","other":"ruiz","d":-1},{"t":"notbeside","obj":"buzones"}],"texto":"Doña Olga estaba una planta por encima del señor Ruiz y no estaba junto a los buzones."}],"generales":[],"solucion":{"ruiz":[9,8],"tomas":[2,0],"pilar":[1,2],"carmen":[4,3],"ella":[7,9],"el":[8,6],"marisa":[3,5],"hugo":[0,1],"dani":[5,7],"olga":[6,4]},"resolucion":{"pasos":[{"tec":"setup"},{"tec":"line","persona":"ruiz","columna":8,"quitadas":29},{"tec":"single","persona":"ella","celda":[7,9],"quitadas":35},{"tec":"with","persona":"marisa","con":"olga","quitadas":26},{"tec":"offset","persona":"dani","con":"hugo","quitadas":39},{"tec":"offset","persona":"olga","con":"ruiz","quitadas":22},{"tec":"single","persona":"olga","celda":[6,4],"quitadas":24},{"tec":"with","persona":"marisa","con":"olga","quitadas":7},{"tec":"line","persona":"marisa","columna":5,"quitadas":12},{"tec":"must","persona":"pilar","porque":"hugo","celda":[1,1],"quitadas":1},{"tec":"must","persona":"tomas","porque":"pilar","celda":[3,2],"quitadas":1},{"tec":"must","persona":"el","porque":"pilar","celda":[3,2],"quitadas":1},{"tec":"pair","personas":["tomas","hugo"],"eje":"columna","lineas":[1,0],"quitadas":18},{"tec":"single","persona":"pilar","celda":[1,2],"quitadas":11},{"tec":"single","persona":"hugo","celda":[0,1],"quitadas":3},{"tec":"single","persona":"tomas","celda":[2,0],"quitadas":4},{"tec":"single","persona":"marisa","celda":[3,5],"quitadas":3},{"tec":"must","persona":"carmen","porque":"dani","celda":[5,3],"quitadas":1},{"tec":"must","persona":"el","porque":"dani","celda":[5,3],"quitadas":1},{"tec":"last","persona":"ruiz","celda":[8,8],"quitadas":1},{"tec":"single","persona":"ruiz","celda":[9,8],"quitadas":3},{"tec":"last","persona":"el","celda":[4,3],"quitadas":1},{"tec":"last","persona":"carmen","celda":[8,6],"quitadas":1},{"tec":"single","persona":"carmen","celda":[4,3],"quitadas":2},{"tec":"single","persona":"dani","celda":[5,7],"quitadas":2},{"tec":"single","persona":"el","celda":[8,6],"quitadas":0},{"tec":"verdict","asesino":"ruiz"}],"tecnicas":{"line":2,"single":10,"with":2,"offset":2,"must":5,"pair":1,"last":3},"avanzadas":["pair","last"],"orden":["ella","olga","pilar","hugo","tomas","marisa","ruiz","carmen","dani","el"],"fijasAlEmpezar":0}}}]}]};
+</script>
+<script>
+// Cuaderno de casos: índice, tablero 2D y, si los datos la traen, una página final.
+// Usa window.Motor (motor/motor.js) para comprobar soluciones; si hay window.Casa3D y el caso la pide, añade una vista 3D.
+(function () {
+  "use strict";
+  var D = window.CUADERNO;
+  var M = window.Motor;
+  var app = document.getElementById("app");
+  var dlgRoot = document.getElementById("dialog");
+
+  var COLORES = ["#3757d6", "#d5432f", "#23875a", "#8b4fd0", "#c97a12", "#1a8fa6", "#c23b7a", "#5f7019", "#7a5136", "#46506b"];
+  var TINTES = ["var(--t0)", "var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)", "var(--t5)"];
+  var EMOJI = {
+    cama: "🛏️", sofa: "🛋️", silla: "🪑", planta: "🪴", tele: "📺", estanteria: "📚", buzones: "📬", cajas: "📦",
+    bici: "🚲", lavadora: "🧺", tendedero: "👕", colgante: "🪺", banera: "🛁", arbol: "🎄", guitarra: "🎸",
+    nevera: "🧊", fogones: "🍳", lavabo: "🚰", vater: "🚽", zapatero: "👟", escritorio: "💻", armario: "🚪", mesilla: "💡", aparador: "🗄️", fregadero: "🧽"
+  };
+  var TEXTO_OBJ = { banco: "banco" };
+  var TEXTILES = { alfombra: true, felpudo: true };
+  var DIF = { facil: ["fácil", "●○○"], medio: ["medio", "●●○"], dificil: ["difícil", "●●●"] };
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  /* ---------- utilidades ---------- */
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") e.textContent = attrs[k];
+      else if (k === "class") e.className = attrs[k];
+      else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function s(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function leer(k) { try { var v = window.localStorage.getItem("cuaderno:" + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function guardar(k, v) { try { window.localStorage.setItem("cuaderno:" + k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
+  function nombreVictima(caso) {
+    for (var i = 0; i < caso.personas.length; i++) if (caso.personas[i].id === caso.victima) return caso.personas[i].nombre;
+    return "";
+  }
+  function resuelto(id) { var g = leer("caso:" + id); return !!(g && g.resuelto); }
+
+  var entradas = [];
+  D.grupos.forEach(function (g) { g.casos.forEach(function (c) { entradas.push(c); }); });
+  var porId = {};
+  entradas.forEach(function (c) { if (c.caso) porId[c.caso.id] = c; });
+
+  /* ---------- diálogos ---------- */
+  var antesDelDialogo = null;
+  function abrirDialogo(contenido, clase) {
+    antesDelDialogo = document.activeElement;
+    dlgRoot.innerHTML = "";
+    var sheet = h("div", { class: "sheet " + (clase || ""), role: "dialog", "aria-modal": "true", tabindex: "-1" }, contenido);
+    var back = h("div", { class: "sheet-back", onclick: function (ev) { if (ev.target === back) cerrarDialogo(); } }, [sheet]);
+    dlgRoot.appendChild(back);
+    dlgRoot.hidden = false;
+    sheet.focus();
+  }
+  function cerrarDialogo() {
+    dlgRoot.hidden = true;
+    dlgRoot.innerHTML = "";
+    if (antesDelDialogo && antesDelDialogo.focus) antesDelDialogo.focus();
+  }
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !dlgRoot.hidden) cerrarDialogo(); });
+
+  function reglas(caso) {
+    var plantas = caso && caso.tablero.grupos;
+    abrirDialogo([
+      h("h2", { text: "Cómo se juega" }),
+      h("ol", null, [
+        h("li", { text: "Coloca a cada persona en una casilla. En cada fila y en cada columna hay exactamente una persona." }),
+        h("li", { text: "En las casillas con un mueble gris no puede haber nadie. En los de borde discontinuo (camas, sofás, sillas…) sí." }),
+        h("li", { text: "«Junto a» un mueble es en la casilla de al lado (arriba, abajo, a la izquierda o a la derecha) y dentro de la misma estancia. Estar encima de un mueble no cuenta como estar junto a él." }),
+        h("li", { text: "«Con alguien» es en la misma estancia, y «no estaba con nadie» es solo en su estancia. Una esquina es una casilla en la esquina de su estancia." }),
+        plantas ? h("li", { text: "En el edificio, cada planta son dos filas: «una planta por encima» es la planta de arriba." }) : null,
+        h("li", { text: "La víctima estaba a solas con su asesino: en su estancia solo hay dos personas, la víctima y quien la mató." })
+      ]),
+      h("p", { text: "Toca una ficha y después una casilla para colocarla. Si tocas una ficha ya colocada, la eliges otra vez para moverla; tócala de nuevo y la quitas. Sin ninguna ficha elegida, una casilla vacía se tacha con ✕ para apuntar tus descartes." }),
+      h("div", { class: "actions" }, [h("button", { class: "primary", type: "button", onclick: cerrarDialogo, text: "Entendido" })])
+    ]);
+  }
+
+  /* ---------- índice ---------- */
+  function pintarIndice() {
+    pararCaso();
+    document.title = D.titulo;
+    app.innerHTML = "";
+    var portada = h("header", { class: "cover" }, [
+      D.dedicatoria ? h("div", { class: "dedic", text: D.dedicatoria }) : null,
+      h("h1", { text: D.titulo }),
+      h("p", { text: D.entradilla }),
+    ]);
+    var toc = h("div", { class: "toc" });
+    D.grupos.forEach(function (g) {
+      var ul = h("ul", { class: "case-list" });
+      g.casos.forEach(function (c) {
+        var li = h("li");
+        if (c.caso) {
+          var dif = DIF[c.caso.dificultad] || ["", ""];
+          var hecho = resuelto(c.caso.id);
+          li.appendChild(h("a", { class: "case-link", href: "#" + c.caso.id }, [
+            h("span", { class: "case-num", text: String(c.numero) }),
+            h("span", null, [h("div", { class: "case-title", text: c.caso.titulo }), h("div", { class: "case-sub", text: "Víctima: " + nombreVictima(c.caso) })]),
+            h("span", { class: "case-side" }, [
+              hecho ? h("span", { class: "solved-mark", text: "✓ resuelto" }) : h("span", { class: "dots", "aria-hidden": "true", text: dif[1] }),
+              h("span", { text: dif[0] })
+            ])
+          ]));
+        } else {
+          li.appendChild(h("div", { class: "case-link", "aria-disabled": "true" }, [
+            h("span", { class: "case-num", text: String(c.numero) }),
+            h("span", null, [h("div", { class: "case-title", text: c.titulo }), h("div", { class: "case-sub", text: "En preparación" })]),
+            h("span", { class: "case-side" })
+          ]));
+        }
+        ul.appendChild(li);
+      });
+      toc.appendChild(h("section", null, [h("h2", { text: g.titulo }), ul]));
+    });
+    if (D.final) {
+    var abierta = resuelto(D.final.requiere);
+    var fin = h("section", null, [
+      h("h2", { text: "La última página" }),
+      abierta
+        ? h("a", { class: "case-link", href: "#final" }, [h("span", { class: "case-num", text: "♥" }), h("span", null, [h("div", { class: "case-title", text: "Para ti" })]), h("span", { class: "case-side" })])
+        : h("div", { class: "case-link", "aria-disabled": "true" }, [h("span", { class: "case-num", text: "♥" }), h("span", null, [h("div", { class: "case-title", text: "Para ti" }), h("div", { class: "case-sub", text: D.final.bloqueada })]), h("span", { class: "case-side" })])
+    ]);
+    toc.appendChild(fin);
+    }
+    app.appendChild(portada);
+    app.appendChild(h("button", { class: "howto-btn", type: "button", onclick: function () { reglas(null); }, text: "Cómo se juega" }));
+    app.appendChild(h("div", { style: "height: 14px" }));
+    app.appendChild(toc);
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- página final ---------- */
+  function pintarFinal() {
+    pararCaso();
+    app.innerHTML = "";
+    var card = h("div", { class: "final-card" }, D.final.lineas.map(function (l) { return h("p", { text: l }); }).concat(D.final.firma ? [h("p", { class: "sign", text: D.final.firma })] : []));
+    app.appendChild(h("div", { class: "bar" }, [h("button", { class: "back", type: "button", onclick: function () { location.hash = ""; }, text: "← Índice" })]));
+    app.appendChild(h("div", { class: "final" }, [card]));
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- caso ---------- */
+  var actual = null; // { destruir }
+  function pararCaso() { if (actual) { actual.destruir(); actual = null; } }
+
+  function colorearEstancias(B) {
+    var vec = {};
+    B.estancias.forEach(function (e) { vec[e] = {}; });
+    for (var x = 0; x < B.total; x++) {
+      var e = B.estanciaDe[x];
+      if (e === null) continue;
+      var r = B.fila(x), c = B.col(x);
+      [[r + 1, c], [r, c + 1]].forEach(function (rc) {
+        if (rc[0] >= B.N || rc[1] >= B.N) return;
+        var f = B.estanciaDe[rc[0] * B.N + rc[1]];
+        if (f !== null && f !== e) { vec[e][f] = true; vec[f][e] = true; }
+      });
+    }
+    var tinte = {};
+    B.estancias.forEach(function (e) {
+      var usados = {};
+      Object.keys(vec[e]).forEach(function (f) { if (tinte[f] !== undefined) usados[tinte[f]] = true; });
+      var t = 0;
+      while (usados[t] && t < TINTES.length - 1) t++;
+      tinte[e] = t;
+    });
+    return tinte;
+  }
+
+  function abrirCaso(id) {
+    pararCaso();
+    var entrada = porId[id], C = entrada.caso;
+    var imp = M.importarCaso(C), B = imp.B, K = imp.K;
+    var n = K.ids.length, N = B.N;
+    var personas = C.personas;
+    var pistaDe = {};
+    C.pistas.forEach(function (p) { pistaDe[p.persona] = p; });
+    var g = leer("caso:" + id) || {};
+    var st = {
+      pos: (g.pos && g.pos.length === n) ? g.pos.slice() : personas.map(function () { return -1; }),
+      marcas: new Set(g.marcas || []),
+      sel: null,
+      resuelto: !!g.resuelto,
+      ayudas: g.ayudas || 0,
+      vista: "2d",
+      malas: {}
+    };
+    var tinte = colorearEstancias(B);
+    var objetos = C.tablero.objetos || [];
+    var objetoDe = {}; // celda -> índice de objeto
+    objetos.forEach(function (o, oi) { o.celdas.forEach(function (rc) { objetoDe[rc[0] * N + rc[1]] = oi; }); });
+
+    document.title = C.titulo + " · " + D.titulo;
+    app.innerHTML = "";
+
+    // Cabecera
+    var dif = DIF[C.dificultad] || ["", ""];
+    app.appendChild(h("div", { class: "bar" }, [
+      h("button", { class: "back", type: "button", onclick: function () { location.hash = ""; }, text: "← Índice" }),
+      h("span", { class: "spacer" }),
+      h("button", { class: "link-btn", type: "button", onclick: function () { reglas(C); }, text: "Cómo se juega" })
+    ]));
+    app.appendChild(h("header", { class: "case-head" }, [
+      h("div", { class: "eyebrow", text: "Caso " + entrada.numero + " · " + dif[0] }),
+      h("h1", { text: C.titulo }),
+      h("p", { text: C.historia })
+    ]));
+
+    var boardCol = h("div", { class: "board-col" });
+    var sideCol = h("div", { class: "side-col" });
+    app.appendChild(h("div", { class: "spread" }, [boardCol, sideCol]));
+
+    // Selector 2D / 3D
+    var toggle = null, btn2d, btn3d;
+    if (C.tresD && window.Casa3D) {
+      btn2d = h("button", { type: "button", "aria-pressed": "true", onclick: function () { cambiarVista("2d"); }, text: "Plano 2D" });
+      btn3d = h("button", { type: "button", "aria-pressed": "false", onclick: function () { cambiarVista("3d"); }, text: "Casa 3D" });
+      toggle = h("div", { class: "viewtoggle", role: "group", "aria-label": "Vista" }, [btn2d, btn3d]);
+      boardCol.appendChild(toggle);
+    }
+    var boardWrap = h("div", { class: "board-wrap" });
+    var stage = h("div", { class: "stage", hidden: true });
+    var status = h("div", { class: "status", role: "status" });
+    var legend = h("div", { class: "legend" }, [
+      h("span", null, [h("i", { class: "sw ok" }), "se puede ocupar"]),
+      h("span", null, [h("i", { class: "sw block" }), "no puede haber nadie"]),
+      h("span", null, [h("i", { class: "sw void" }), "fuera del tablero"])
+    ]);
+    boardCol.appendChild(boardWrap);
+    boardCol.appendChild(stage);
+    boardCol.appendChild(status);
+    boardCol.appendChild(legend);
+
+    // Fichas y pistas
+    var chipsBox = h("div", { class: "chips" });
+    var cluesBox = h("ol", { class: "clues" });
+    var tools = h("div", { class: "tools" }, [
+      h("button", { class: "tool", type: "button", onclick: ayuda, text: "Ayuda: coloca a una persona" }),
+      h("button", { class: "tool", type: "button", onclick: confirmarBorrar, text: "Empezar de nuevo" })
+    ]);
+    var tituloFichas = h("div", { class: "panel-title", text: "Fichas" });
+    sideCol.appendChild(tituloFichas);
+    sideCol.appendChild(chipsBox);
+    sideCol.appendChild(h("div", { class: "panel-title", text: "Pistas" }));
+    sideCol.appendChild(cluesBox);
+    sideCol.appendChild(h("div", { class: "rule-note", text: C.reglaVictima }));
+    sideCol.appendChild(tools);
+
+    /* ----- tablero SVG ----- */
+    var CS = 40;
+    var L = C.tablero.grupos ? 48 : 4, T = 4;
+    var W = L + N * CS + 4, H = T + N * CS + 4;
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tablero del caso" });
+    boardWrap.appendChild(svg);
+    var defs = s("defs", {});
+    var pat = s("pattern", { id: "rayas", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.appendChild(s("rect", { width: 7, height: 7, style: "fill: var(--sheet)" }));
+    pat.appendChild(s("line", { x1: 0, y1: 0, x2: 0, y2: 7, style: "stroke: var(--void); stroke-width: 2.4" }));
+    defs.appendChild(pat);
+    var tej = s("pattern", { id: "tejido", width: 6, height: 6, patternUnits: "userSpaceOnUse" });
+    tej.appendChild(s("rect", { width: 6, height: 6, style: "fill: var(--rug)" }));
+    tej.appendChild(s("path", { d: "M0 3 H6 M3 0 V6", style: "stroke: var(--rug-2); stroke-width: 1.2" }));
+    defs.appendChild(tej);
+    svg.appendChild(defs);
+    var capaFija = s("g", {}), capaViva = s("g", {}), capaToque = s("g", {});
+    svg.appendChild(capaFija); svg.appendChild(capaViva); svg.appendChild(capaToque);
+
+    function cx(x) { return L + B.col(x) * CS; }
+    function cy(x) { return T + B.fila(x) * CS; }
+
+    (function pintarFijo() {
+      var x, r, c;
+      for (x = 0; x < B.total; x++) {
+        var e = B.estanciaDe[x];
+        capaFija.appendChild(s("rect", { x: cx(x), y: cy(x), width: CS, height: CS, style: "fill: " + (e === null ? "url(#rayas)" : TINTES[tinte[e]]) }));
+      }
+      // cuadrícula fina
+      for (r = 0; r <= N; r++) capaFija.appendChild(s("line", { x1: L, y1: T + r * CS, x2: L + N * CS, y2: T + r * CS, style: "stroke: var(--pencil); stroke-opacity: 0.22; stroke-width: 0.6" }));
+      for (c = 0; c <= N; c++) capaFija.appendChild(s("line", { x1: L + c * CS, y1: T, x2: L + c * CS, y2: T + N * CS, style: "stroke: var(--pencil); stroke-opacity: 0.22; stroke-width: 0.6" }));
+      // muebles
+      objetos.forEach(function (o) {
+        var tipo = C.tablero.tipos[o.tipo], ocupable = !tipo.bloquea;
+        var has = {};
+        o.celdas.forEach(function (rc) { has[rc[0] + "," + rc[1]] = true; });
+        var r0 = 99, r1 = -1, c0 = 99, c1 = -1, ins = 3.5;
+        o.celdas.forEach(function (rc) {
+          var rr = rc[0], cc = rc[1];
+          r0 = Math.min(r0, rr); r1 = Math.max(r1, rr); c0 = Math.min(c0, cc); c1 = Math.max(c1, cc);
+          var nn = has[(rr - 1) + "," + cc], ss = has[(rr + 1) + "," + cc], ww = has[rr + "," + (cc - 1)], ee = has[rr + "," + (cc + 1)];
+          var x0 = L + cc * CS + (ww ? 0 : ins), x1 = L + (cc + 1) * CS - (ee ? 0 : ins);
+          var y0 = T + rr * CS + (nn ? 0 : ins), y1 = T + (rr + 1) * CS - (ss ? 0 : ins);
+          var relleno = TEXTILES[o.tipo] ? "url(#tejido)" : ocupable ? "var(--sheet)" : "var(--block)";
+          capaFija.appendChild(s("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, style: "fill: " + relleno + "; fill-opacity: " + (ocupable && !TEXTILES[o.tipo] ? 0.55 : 1) }));
+          var est = "stroke: " + (ocupable ? "var(--ink)" : "var(--pencil)") + "; stroke-width: 1.2" + (ocupable ? "; stroke-dasharray: 3 2.5" : "");
+          if (!nn) capaFija.appendChild(s("line", { x1: x0, y1: y0, x2: x1, y2: y0, style: est }));
+          if (!ss) capaFija.appendChild(s("line", { x1: x0, y1: y1, x2: x1, y2: y1, style: est }));
+          if (!ww) capaFija.appendChild(s("line", { x1: x0, y1: y0, x2: x0, y2: y1, style: est }));
+          if (!ee) capaFija.appendChild(s("line", { x1: x1, y1: y0, x2: x1, y2: y1, style: est }));
+        });
+        var lleno = o.celdas.length === (r1 - r0 + 1) * (c1 - c0 + 1);
+        var em = EMOJI[o.tipo];
+        if (o.tipo === "mesa") em = o.celdas.length > 1 ? "🍽️" : "☕";
+        var sitios = lleno ? [[(r0 + r1 + 1) / 2, (c0 + c1 + 1) / 2, Math.min(r1 - r0 + 1, c1 - c0 + 1)]] : o.celdas.map(function (rc) { return [rc[0] + 0.5, rc[1] + 0.5, 1]; });
+        if (TEXTILES[o.tipo]) return;
+        sitios.forEach(function (p) {
+          var px = L + p[1] * CS, py = T + p[0] * CS;
+          if (em) capaFija.appendChild(s("text", { x: px, y: py + 1, "text-anchor": "middle", "dominant-baseline": "central", style: "font-size: " + (CS * 0.52 * Math.min(p[2], 1.8)) + "px" }, em));
+          else capaFija.appendChild(s("text", { x: px, y: py + 1, "text-anchor": "middle", "dominant-baseline": "central", style: "fill: var(--ink); font: 600 9px var(--sans)" }, TEXTO_OBJ[o.tipo] || o.tipo));
+        });
+      });
+      // paredes entre estancias
+      for (x = 0; x < B.total; x++) {
+        var e0 = B.estanciaDe[x];
+        if (e0 === null) continue;
+        r = B.fila(x); c = B.col(x);
+        var X0 = cx(x), Y0 = cy(x);
+        [[r - 1, c, X0, Y0, X0 + CS, Y0], [r + 1, c, X0, Y0 + CS, X0 + CS, Y0 + CS], [r, c - 1, X0, Y0, X0, Y0 + CS], [r, c + 1, X0 + CS, Y0, X0 + CS, Y0 + CS]].forEach(function (q) {
+          var fuera = q[0] < 0 || q[0] >= N || q[1] < 0 || q[1] >= N;
+          if (fuera || B.estanciaDe[q[0] * N + q[1]] !== e0) capaFija.appendChild(s("line", { x1: q[2], y1: q[3], x2: q[4], y2: q[5], style: "stroke: var(--ink); stroke-width: 2.6; stroke-linecap: square" }));
+        });
+      }
+      // nombres de las estancias, en la casilla libre más cercana al centro
+      B.estancias.forEach(function (e) {
+        var celdas = [];
+        for (var y = 0; y < B.total; y++) if (B.estanciaDe[y] === e) celdas.push(y);
+        if (!celdas.length) return;
+        var mr = 0, mc = 0;
+        celdas.forEach(function (y) { mr += B.fila(y); mc += B.col(y); });
+        mr /= celdas.length; mc /= celdas.length;
+        var libres = celdas.filter(function (y) { return objetoDe[y] === undefined; });
+        var cand = (libres.length ? libres : celdas).sort(function (a, b) {
+          return (Math.pow(B.fila(a) - mr, 2) + Math.pow(B.col(a) - mc, 2)) - (Math.pow(B.fila(b) - mr, 2) + Math.pow(B.col(b) - mc, 2));
+        })[0];
+        var nombre = C.tablero.estancias[e].nombre;
+        var lineas = nombre.length > 10 && nombre.indexOf(" ") > 0 ? [nombre.slice(0, nombre.lastIndexOf(" ")), nombre.slice(nombre.lastIndexOf(" ") + 1)] : [nombre];
+        var yTxt = objetoDe[cand] !== undefined ? cy(cand) + 8 : cy(cand) + CS / 2 - (lineas.length - 1) * 5;
+        var t = s("text", { x: cx(cand) + CS / 2, y: yTxt, "text-anchor": "middle", "dominant-baseline": "central", style: "fill: var(--ink); fill-opacity: 0.8; font: 700 9px var(--sans); letter-spacing: 0.02em; paint-order: stroke; stroke: var(--sheet); stroke-width: 2.4px; stroke-opacity: 0.7" });
+        lineas.forEach(function (ln, i) { t.appendChild(s("tspan", { x: cx(cand) + CS / 2, dy: i ? 10 : 0 }, ln)); });
+        capaFija.appendChild(t);
+      });
+      // plantas del edificio a la izquierda
+      if (C.tablero.grupos) {
+        var gr = C.tablero.grupos;
+        gr.nombres.forEach(function (nm, gi) {
+          var filas = []; gr.filas.forEach(function (gf, fi) { if (gf === gi) filas.push(fi); });
+          var yc = T + (filas[0] + filas[filas.length - 1] + 1) / 2 * CS;
+          capaFija.appendChild(s("text", { x: L - 8, y: yc, "text-anchor": "end", "dominant-baseline": "central", style: "fill: var(--pencil); font: 700 11px var(--mono)" }, nm));
+        });
+      }
+      // zonas de toque
+      for (x = 0; x < B.total; x++) {
+        if (B.estanciaDe[x] === null) continue;
+        capaToque.appendChild(s("rect", { x: cx(x), y: cy(x), width: CS, height: CS, class: "cell-hit", "data-x": x, style: "fill: transparent" }));
+      }
+    })();
+
+    svg.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute) return;
+      var xs = t.getAttribute("data-x");
+      if (xs === null) return;
+      tocar(Number(xs));
+    });
+
+    function quienEn(x) { for (var i = 0; i < n; i++) if (st.pos[i] === x) return i; return -1; }
+    function nombreDe(i) { return personas[i].nombre; }
+    function describe(x) {
+      var e = B.estanciaDe[x];
+      var txt = C.tablero.estancias[e].nombre;
+      var oi = objetoDe[x];
+      if (oi !== undefined) {
+        var tp = C.tablero.tipos[objetos[oi].tipo];
+        txt += " · " + tp.un.replace(/^(el|la|los|las|un|una|unos|unas) /, "") + (tp.bloquea ? " (aquí no puede haber nadie)" : " (se puede ocupar)");
+      }
+      return txt;
+    }
+    function info(html, warn) { status.innerHTML = html; status.className = "status" + (warn ? " warn" : ""); }
+    function esc(t) { return String(t).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+
+    function tocar(x) {
+      if (B.estanciaDe[x] === null) return;
+      var p = quienEn(x);
+      if (p >= 0) {
+        if (st.sel === p) {
+          st.pos[p] = -1; st.sel = null;
+          info("Has quitado a <b>" + esc(nombreDe(p)) + "</b> del tablero.");
+        } else {
+          st.sel = p;
+          info("<b>" + esc(nombreDe(p)) + "</b> elegida para moverla: toca otra casilla, o tócala otra vez para quitarla.");
+        }
+      } else if (st.sel !== null) {
+        if (!B.libre[x]) { info(esc(describe(x)) + ". Elige otra casilla para <b>" + esc(nombreDe(st.sel)) + "</b>.", true); return; }
+        var q = st.sel;
+        st.pos[q] = x; st.marcas.delete(x); st.sel = null;
+        info("<b>" + esc(nombreDe(q)) + "</b>: " + esc(describe(x)) + ".");
+      } else {
+        if (!B.libre[x]) { info(esc(describe(x)) + "."); return; }
+        if (st.marcas.has(x)) { st.marcas.delete(x); info("Has borrado el ✕ de " + esc(describe(x)) + "."); }
+        else { st.marcas.add(x); info("Tachada: " + esc(describe(x)) + ". Elige una ficha para colocar a alguien."); }
+      }
+      despues();
+    }
+    function elegir(i) {
+      st.sel = st.sel === i ? null : i;
+      if (st.sel === null) info("Ninguna ficha elegida. Si tocas una casilla vacía, la tachas.");
+      else info("<b>" + esc(nombreDe(i)) + "</b>: toca la casilla donde estaba.");
+      repintar();
+    }
+
+    function despues() {
+      st.malas = {};
+      var todos = st.pos.every(function (x) { return x >= 0; });
+      var eraResuelto = st.resuelto;
+      if (todos) {
+        if (M.solucionValida(B, K, st.pos)) {
+          st.resuelto = true;
+        } else {
+          var mal = 0;
+          for (var i = 0; i < n; i++) {
+            var ok = K.atomos[i].every(function (a) { return M.atomoCierto(B, K, a, i, st.pos); });
+            if (!ok) { st.malas[i] = true; mal++; }
+          }
+          var filas = {}, cols = {}, choque = false;
+          st.pos.forEach(function (x) { if (filas[B.fila(x)] || cols[B.col(x)]) choque = true; filas[B.fila(x)] = cols[B.col(x)] = true; });
+          var ev = B.estanciaDe[st.pos[K.victima]], enV = st.pos.filter(function (x) { return B.estanciaDe[x] === ev; }).length;
+          var msg = "Están todos colocados, pero algo no cuadra: ";
+          var partes = [];
+          if (choque) partes.push("hay dos personas en la misma fila o columna");
+          if (enV !== 2) partes.push("en la estancia de la víctima tiene que haber exactamente dos personas");
+          if (mal) partes.push(mal === 1 ? "hay una pista que no se cumple (subrayada)" : "hay " + mal + " pistas que no se cumplen (subrayadas)");
+          info(esc(msg + partes.join("; ") + "."), true);
+        }
+      }
+      guardar("caso:" + id, { pos: st.pos, marcas: Array.from(st.marcas), resuelto: st.resuelto, ayudas: st.ayudas });
+      repintar();
+      if (st.resuelto && !eraResuelto) setTimeout(enhorabuena, 250);
+    }
+
+    function repintar() {
+      // capa viva: sombras de filas y columnas ocupadas, marcas y fichas
+      capaViva.innerHTML = "";
+      var filas = {}, cols = {}, cuenta = {};
+      st.pos.forEach(function (x) { if (x >= 0) { filas[B.fila(x)] = (filas[B.fila(x)] || 0) + 1; cols[B.col(x)] = (cols[B.col(x)] || 0) + 1; } });
+      for (var x = 0; x < B.total; x++) {
+        if (!B.libre[x] || quienEn(x) >= 0) continue;
+        if (filas[B.fila(x)] || cols[B.col(x)]) capaViva.appendChild(s("rect", { x: cx(x) + 1, y: cy(x) + 1, width: CS - 2, height: CS - 2, style: "fill: var(--pencil); fill-opacity: 0.13" }));
+        if (st.marcas.has(x)) {
+          var m = 11, X = cx(x) + CS / 2, Y = cy(x) + CS / 2, est = "stroke: var(--pencil); stroke-width: 2.2; stroke-linecap: round";
+          capaViva.appendChild(s("line", { x1: X - m, y1: Y - m, x2: X + m, y2: Y + m, style: est }));
+          capaViva.appendChild(s("line", { x1: X + m, y1: Y - m, x2: X - m, y2: Y + m, style: est }));
+        }
+      }
+      st.pos.forEach(function (x, i) {
+        if (x < 0) return;
+        var X = cx(x) + CS / 2, Y = cy(x) + CS / 2;
+        var choque = filas[B.fila(x)] > 1 || cols[B.col(x)] > 1;
+        if (st.sel === i) capaViva.appendChild(s("circle", { cx: X, cy: Y, r: CS * 0.47, style: "fill: var(--hl); stroke: var(--ink); stroke-width: 1.5" }));
+        if (i === K.victima) capaViva.appendChild(s("circle", { cx: X, cy: Y, r: CS * 0.43, style: "fill: none; stroke: var(--bad); stroke-width: 2.4" }));
+        if (choque) capaViva.appendChild(s("circle", { cx: X, cy: Y, r: CS * 0.45, style: "fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 4 3" }));
+        capaViva.appendChild(s("circle", { cx: X, cy: Y, r: CS * 0.36, style: "fill: " + COLORES[i % COLORES.length] + "; stroke: var(--sheet); stroke-width: 1.5" }));
+        capaViva.appendChild(s("text", { x: X, y: Y + 0.5, "text-anchor": "middle", "dominant-baseline": "central", style: "fill: #fff; font: 700 12px var(--mono); pointer-events: none" }, personas[i].inicial));
+      });
+      // fichas
+      chipsBox.innerHTML = "";
+      personas.forEach(function (p, i) {
+        var chip = h("button", { type: "button", class: "chip" + (st.pos[i] >= 0 ? " placed" : ""), "aria-pressed": String(st.sel === i), onclick: function () { elegir(i); } }, [
+          h("span", { class: "disc" + (i === K.victima ? " victim" : ""), style: "background: " + COLORES[i % COLORES.length], text: p.inicial }),
+          h("span", { class: "chip-name", text: p.nombre })
+        ]);
+        chipsBox.appendChild(chip);
+      });
+      // pistas
+      cluesBox.innerHTML = "";
+      personas.forEach(function (p, i) {
+        var pista = pistaDe[p.id];
+        var texto = pista ? pista.texto : (i === K.victima ? p.nombre + " es la víctima." : p.nombre + " no tiene pista.");
+        var li = h("li", { class: "clue" + (st.sel === i ? " sel" : "") + (st.malas[i] ? " bad" : ""), onclick: function () { elegir(i); } }, [
+          h("span", { class: "disc" + (i === K.victima ? " victim" : ""), style: "background: " + COLORES[i % COLORES.length], text: p.inicial }),
+          h("span", { class: "clue-text" }, [texto, i === K.victima ? h("span", { class: "tag", text: "víctima" }) : null])
+        ]);
+        cluesBox.appendChild(li);
+      });
+      (C.generales || []).forEach(function (gg) {
+        cluesBox.appendChild(h("li", { class: "clue" }, [h("span", { class: "disc", style: "background: var(--pencil)", text: "★" }), h("span", { class: "clue-text", text: gg.texto })]));
+      });
+      if (vista3d) vista3d.actualizar({ pos: st.pos, marcas: Array.from(st.marcas), sel: st.sel });
+    }
+
+    function ayuda() {
+      var orden = (C.resolucion && C.resolucion.orden) || K.ids;
+      for (var k = 0; k < orden.length; k++) {
+        var i = K.idx[orden[k]];
+        if (i === undefined) continue;
+        var bien = imp.pos[i];
+        if (st.pos[i] === bien) continue;
+        var otro = quienEn(bien);
+        if (otro >= 0) st.pos[otro] = -1;
+        st.pos[i] = bien; st.marcas.delete(bien); st.sel = null; st.ayudas++;
+        info("Te he colocado a <b>" + esc(nombreDe(i)) + "</b> en su sitio" + (otro >= 0 ? " (y he quitado a " + esc(nombreDe(otro)) + ", que estaba ahí)" : "") + ".");
+        despues();
+        return;
+      }
+      info("Todo el mundo está ya en su sitio.");
+    }
+    function confirmarBorrar() {
+      abrirDialogo([
+        h("h2", { text: "¿Empezar de nuevo?" }),
+        h("p", { text: "Se quitan todas las fichas y los ✕ de este caso." }),
+        h("div", { class: "actions" }, [
+          h("button", { class: "tool", type: "button", onclick: cerrarDialogo, text: "Cancelar" }),
+          h("button", { class: "primary", type: "button", onclick: function () {
+            st.pos = personas.map(function () { return -1; }); st.marcas = new Set(); st.sel = null; st.resuelto = false; st.ayudas = 0;
+            cerrarDialogo(); info("Tablero vacío. Elige una ficha para empezar."); despues();
+          }, text: "Empezar de nuevo" })
+        ])
+      ]);
+    }
+    function siguiente() {
+      var idx = entradas.indexOf(entrada);
+      for (var k = idx + 1; k < entradas.length; k++) if (entradas[k].caso) return entradas[k];
+      return null;
+    }
+    function enhorabuena() {
+      var a = M.asesinoDe(B, K, st.pos);
+      var est = C.tablero.estancias[B.estanciaDe[st.pos[K.victima]]];
+      var vict = personas[K.victima], ases = personas[a];
+      var sig = siguiente();
+      var abreFinal = !!D.final && D.final.requiere === id;
+      abrirDialogo([
+        h("h2", { text: "¡Resuelto!" }),
+        h("p", { class: "reveal", text: "Fue " + (ases.medio || ases.nombre) + ". Estaba a solas con " + (vict.medio || vict.nombre) + " " + est.en + "." }),
+        C.remate ? h("p", { text: C.remate }) : null,
+        st.ayudas ? h("p", { class: "case-sub", text: "Ayudas usadas: " + st.ayudas + "." }) : null,
+        h("div", { class: "actions" }, [
+          h("button", { class: "tool", type: "button", onclick: cerrarDialogo, text: "Ver el tablero" }),
+          abreFinal ? h("button", { class: "primary", type: "button", onclick: function () { cerrarDialogo(); location.hash = "final"; }, text: "Abrir la última página" })
+            : sig ? h("button", { class: "primary", type: "button", onclick: function () { cerrarDialogo(); location.hash = sig.caso.id; }, text: "Siguiente caso" })
+            : h("button", { class: "primary", type: "button", onclick: function () { cerrarDialogo(); location.hash = ""; }, text: "Volver al índice" })
+        ])
+      ], "solved");
+    }
+
+    /* ----- vista 3D ----- */
+    var vista3d = null;
+    function cambiarVista(v) {
+      if (v === st.vista) return;
+      st.vista = v;
+      btn2d.setAttribute("aria-pressed", String(v === "2d"));
+      btn3d.setAttribute("aria-pressed", String(v === "3d"));
+      boardWrap.hidden = v === "3d";
+      legend.hidden = v === "3d";
+      stage.hidden = v !== "3d";
+      // En 3D las fichas van justo debajo de la casa, para no tener que bajar a buscarlas
+      if (v === "3d") { boardCol.insertBefore(chipsBox, status); tituloFichas.hidden = true; }
+      else { sideCol.insertBefore(chipsBox, tituloFichas.nextSibling); tituloFichas.hidden = false; }
+      if (v === "3d") {
+        if (!vista3d) {
+          vista3d = window.Casa3D.montar(stage, {
+            caso: C, B: B, colores: COLORES, victima: K.victima,
+            onCelda: function (x) { tocar(x); },
+            nombreEstancia: function (e) { return C.tablero.estancias[e].nombre; }
+          });
+        }
+        vista3d.activar(true);
+        vista3d.actualizar({ pos: st.pos, marcas: Array.from(st.marcas), sel: st.sel });
+        info("Usa el círculo (o las flechas y WASD) para andar por la casa y arrastra para mirar. Con los botones de arriba saltas a cada habitación. Elige una ficha y toca una casilla para colocarla.");
+      } else if (vista3d) {
+        vista3d.activar(false);
+        info("");
+      }
+    }
+
+    actual = { destruir: function () { if (vista3d) { vista3d.destruir(); vista3d = null; } } };
+    if (st.resuelto) info("Caso resuelto. Puedes repasarlo o empezar de nuevo.");
+    else if (st.pos.every(function (x) { return x < 0; })) info("Elige una ficha y después toca la casilla donde estaba esa persona.");
+    repintar();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- rutas ---------- */
+  function ruta() {
+    cerrarDialogo();
+    var hsh = decodeURIComponent(location.hash.replace(/^#/, ""));
+    if (hsh && porId[hsh]) abrirCaso(hsh);
+    else if (hsh === "final" && D.final) pintarFinal();
+    else pintarIndice();
+  }
+  window.addEventListener("hashchange", ruta);
+  ruta();
+})();
+
+</script>

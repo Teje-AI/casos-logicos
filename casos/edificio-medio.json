@@ -1,0 +1,847 @@
+{
+  "id": "edificio-medio",
+  "titulo": "Una queja de más",
+  "historia": "Doña Carmen ha subido a quejarse del ruido y nadie la ha vuelto a ver. ¿Quién estaba a solas con ella?",
+  "remate": "Menos mal que Ana y Luis no estaban en casa esa noche.",
+  "dificultad": "medio",
+  "semilla": 133,
+  "tablero": {
+    "N": 10,
+    "mapa": [
+      "X  ai ai ai es es ad ad ad X",
+      "ai ai ai ai es es ad ad ad ad",
+      "2i 2i 2i 2i es es 2d 2d 2d 2d",
+      "2i 2i 2i 2i es es 2d 2d 2d 2d",
+      "1i 1i 1i 1i es es 1d 1d 1d 1d",
+      "1i 1i 1i 1i es es 1d 1d 1d 1d",
+      "bi bi bi bi es es bd bd bd bd",
+      "bi bi bi bi es es bd bd bd bd",
+      "tr tr tr tr es es la la la la",
+      "tr tr tr tr es es la la la la"
+    ],
+    "estancias": {
+      "ai": {
+        "nombre": "Ático izq.",
+        "en": "en el ático izquierda"
+      },
+      "ad": {
+        "nombre": "Ático der.",
+        "en": "en el ático derecha"
+      },
+      "2i": {
+        "nombre": "2º izq.",
+        "en": "en el 2º izquierda"
+      },
+      "2d": {
+        "nombre": "2º der.",
+        "en": "en el 2º derecha"
+      },
+      "1i": {
+        "nombre": "1º izq.",
+        "en": "en el 1º izquierda"
+      },
+      "1d": {
+        "nombre": "1º der.",
+        "en": "en el 1º derecha"
+      },
+      "bi": {
+        "nombre": "Bajo izq.",
+        "en": "en el bajo izquierda"
+      },
+      "bd": {
+        "nombre": "Bajo der.",
+        "en": "en el bajo derecha"
+      },
+      "es": {
+        "nombre": "Escalera",
+        "en": "en la escalera"
+      },
+      "tr": {
+        "nombre": "Trasteros",
+        "en": "en los trasteros"
+      },
+      "la": {
+        "nombre": "Sala de lavadoras",
+        "en": "en la sala de lavadoras"
+      }
+    },
+    "tipos": {
+      "cama": {
+        "bloquea": false,
+        "un": "una cama",
+        "sobre": [
+          "en una cama",
+          "en una cama"
+        ]
+      },
+      "sofa": {
+        "bloquea": false,
+        "un": "un sofá",
+        "sobre": [
+          "sentado en un sofá",
+          "sentada en un sofá"
+        ]
+      },
+      "silla": {
+        "bloquea": false,
+        "junto": false,
+        "un": "una silla",
+        "sobre": [
+          "sentado en una silla",
+          "sentada en una silla"
+        ]
+      },
+      "banco": {
+        "bloquea": false,
+        "un": "el banco",
+        "sobre": [
+          "sentado en el banco",
+          "sentada en el banco"
+        ],
+        "general": false
+      },
+      "felpudo": {
+        "bloquea": false,
+        "junto": false,
+        "un": "el felpudo",
+        "sobre": [
+          "sobre el felpudo",
+          "sobre el felpudo"
+        ],
+        "general": false
+      },
+      "planta": {
+        "bloquea": true,
+        "un": "una planta"
+      },
+      "mesa": {
+        "bloquea": true,
+        "un": "una mesa"
+      },
+      "tele": {
+        "bloquea": true,
+        "un": "una tele"
+      },
+      "estanteria": {
+        "bloquea": true,
+        "un": "una estantería"
+      },
+      "buzones": {
+        "bloquea": true,
+        "un": "los buzones"
+      },
+      "cajas": {
+        "bloquea": true,
+        "un": "unas cajas"
+      },
+      "bici": {
+        "bloquea": true,
+        "un": "una bici"
+      },
+      "lavadora": {
+        "bloquea": true,
+        "un": "una lavadora"
+      },
+      "tendedero": {
+        "bloquea": true,
+        "un": "un tendedero"
+      }
+    },
+    "objetos": [
+      {
+        "tipo": "cama",
+        "celdas": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "tipo": "planta",
+        "celdas": [
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "tipo": "sofa",
+        "celdas": [
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      {
+        "tipo": "tele",
+        "celdas": [
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      {
+        "tipo": "cama",
+        "celdas": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "tipo": "planta",
+        "celdas": [
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "tipo": "sofa",
+        "celdas": [
+          [
+            3,
+            7
+          ],
+          [
+            3,
+            8
+          ]
+        ]
+      },
+      {
+        "tipo": "estanteria",
+        "celdas": [
+          [
+            2,
+            9
+          ]
+        ]
+      },
+      {
+        "tipo": "sofa",
+        "celdas": [
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ]
+        ]
+      },
+      {
+        "tipo": "mesa",
+        "celdas": [
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      {
+        "tipo": "silla",
+        "celdas": [
+          [
+            5,
+            8
+          ]
+        ]
+      },
+      {
+        "tipo": "mesa",
+        "celdas": [
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      {
+        "tipo": "planta",
+        "celdas": [
+          [
+            4,
+            6
+          ]
+        ]
+      },
+      {
+        "tipo": "sofa",
+        "celdas": [
+          [
+            7,
+            2
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      },
+      {
+        "tipo": "tele",
+        "celdas": [
+          [
+            6,
+            0
+          ]
+        ]
+      },
+      {
+        "tipo": "cama",
+        "celdas": [
+          [
+            7,
+            7
+          ],
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      {
+        "tipo": "planta",
+        "celdas": [
+          [
+            6,
+            9
+          ]
+        ]
+      },
+      {
+        "tipo": "felpudo",
+        "celdas": [
+          [
+            7,
+            4
+          ]
+        ]
+      },
+      {
+        "tipo": "buzones",
+        "celdas": [
+          [
+            7,
+            5
+          ]
+        ]
+      },
+      {
+        "tipo": "cajas",
+        "celdas": [
+          [
+            8,
+            0
+          ],
+          [
+            9,
+            0
+          ]
+        ]
+      },
+      {
+        "tipo": "bici",
+        "celdas": [
+          [
+            8,
+            3
+          ]
+        ]
+      },
+      {
+        "tipo": "lavadora",
+        "celdas": [
+          [
+            8,
+            9
+          ]
+        ]
+      },
+      {
+        "tipo": "lavadora",
+        "celdas": [
+          [
+            9,
+            9
+          ]
+        ]
+      },
+      {
+        "tipo": "tendedero",
+        "celdas": [
+          [
+            9,
+            6
+          ]
+        ]
+      },
+      {
+        "tipo": "banco",
+        "celdas": [
+          [
+            8,
+            7
+          ]
+        ]
+      }
+    ],
+    "grupos": {
+      "filas": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4
+      ],
+      "nombres": [
+        "Ático",
+        "2º",
+        "1º",
+        "Bajo",
+        "Sótano"
+      ],
+      "en": [
+        "en el ático",
+        "en el 2º",
+        "en el 1º",
+        "en el bajo",
+        "en el sótano"
+      ],
+      "unidad": [
+        "planta",
+        "plantas"
+      ]
+    },
+    "columnas": {
+      "0": "junto a la fachada izquierda",
+      "9": "junto a la fachada derecha"
+    },
+    "pesos": {
+      "colOffset": 0
+    }
+  },
+  "personas": [
+    {
+      "id": "ruiz",
+      "nombre": "El señor Ruiz",
+      "medio": "el señor Ruiz",
+      "inicial": "R",
+      "genero": "m",
+      "casa": "bi"
+    },
+    {
+      "id": "tomas",
+      "nombre": "Tomás",
+      "inicial": "T",
+      "genero": "m",
+      "casa": "bd"
+    },
+    {
+      "id": "pilar",
+      "nombre": "Doña Pilar",
+      "inicial": "P",
+      "genero": "f",
+      "casa": "1i"
+    },
+    {
+      "id": "carmen",
+      "nombre": "Doña Carmen",
+      "inicial": "C",
+      "genero": "f",
+      "casa": "1d"
+    },
+    {
+      "id": "ella",
+      "nombre": "Ana",
+      "inicial": "A",
+      "genero": "f",
+      "casa": "2i"
+    },
+    {
+      "id": "el",
+      "nombre": "Luis",
+      "inicial": "L",
+      "genero": "m",
+      "casa": "2i"
+    },
+    {
+      "id": "marisa",
+      "nombre": "Marisa",
+      "inicial": "M",
+      "genero": "f",
+      "casa": "2d"
+    },
+    {
+      "id": "hugo",
+      "nombre": "Hugo",
+      "inicial": "H",
+      "genero": "m",
+      "casa": "ai"
+    },
+    {
+      "id": "dani",
+      "nombre": "El Dani",
+      "medio": "el Dani",
+      "inicial": "D",
+      "genero": "m",
+      "casa": "ad"
+    },
+    {
+      "id": "olga",
+      "nombre": "Doña Olga",
+      "inicial": "O",
+      "genero": "f",
+      "casa": null,
+      "nota": "la dueña del edificio"
+    }
+  ],
+  "victima": "carmen",
+  "asesino": "dani",
+  "lugar": "2i",
+  "reglaVictima": "La víctima estaba a solas con su asesino.",
+  "pistas": [
+    {
+      "persona": "ruiz",
+      "atomos": [
+        {
+          "t": "room",
+          "room": "bi"
+        },
+        {
+          "t": "beside",
+          "obj": "sofa"
+        }
+      ],
+      "texto": "El señor Ruiz estaba en el bajo izquierda y junto a un sofá."
+    },
+    {
+      "persona": "tomas",
+      "atomos": [
+        {
+          "t": "beside",
+          "obj": "tele"
+        },
+        {
+          "t": "inCorner"
+        }
+      ],
+      "texto": "Tomás estaba junto a una tele y en una esquina."
+    },
+    {
+      "persona": "pilar",
+      "atomos": [
+        {
+          "t": "room",
+          "room": "bd"
+        },
+        {
+          "t": "beside",
+          "obj": "cama"
+        }
+      ],
+      "texto": "Doña Pilar estaba en el bajo derecha y junto a una cama."
+    },
+    {
+      "persona": "ella",
+      "atomos": [
+        {
+          "t": "beside",
+          "obj": "buzones"
+        }
+      ],
+      "texto": "Ana estaba junto a los buzones."
+    },
+    {
+      "persona": "el",
+      "atomos": [
+        {
+          "t": "absRow",
+          "g": 0
+        }
+      ],
+      "texto": "Luis estaba en el ático."
+    },
+    {
+      "persona": "marisa",
+      "atomos": [
+        {
+          "t": "room",
+          "room": "1i"
+        }
+      ],
+      "texto": "Marisa estaba en el 1º izquierda."
+    },
+    {
+      "persona": "hugo",
+      "atomos": [
+        {
+          "t": "beside",
+          "obj": "lavadora"
+        }
+      ],
+      "texto": "Hugo estaba junto a una lavadora."
+    },
+    {
+      "persona": "dani",
+      "atomos": [
+        {
+          "t": "beside",
+          "obj": "cama"
+        },
+        {
+          "t": "notCorner"
+        }
+      ],
+      "texto": "El Dani estaba junto a una cama y no estaba en una esquina."
+    },
+    {
+      "persona": "olga",
+      "atomos": [
+        {
+          "t": "alone"
+        },
+        {
+          "t": "beside",
+          "obj": "mesa"
+        }
+      ],
+      "texto": "Doña Olga no estaba con nadie y estaba junto a una mesa."
+    }
+  ],
+  "generales": [],
+  "solucion": {
+    "ruiz": [
+      7,
+      1
+    ],
+    "tomas": [
+      1,
+      6
+    ],
+    "pilar": [
+      6,
+      7
+    ],
+    "carmen": [
+      2,
+      0
+    ],
+    "ella": [
+      8,
+      5
+    ],
+    "el": [
+      0,
+      4
+    ],
+    "marisa": [
+      5,
+      3
+    ],
+    "hugo": [
+      9,
+      8
+    ],
+    "dani": [
+      3,
+      2
+    ],
+    "olga": [
+      4,
+      9
+    ]
+  },
+  "resolucion": {
+    "pasos": [
+      {
+        "tec": "setup"
+      },
+      {
+        "tec": "line",
+        "persona": "hugo",
+        "columna": 8,
+        "quitadas": 15
+      },
+      {
+        "tec": "alone",
+        "persona": "olga",
+        "por": "marisa",
+        "estancia": "1i",
+        "quitadas": 2
+      },
+      {
+        "tec": "single",
+        "persona": "olga",
+        "celda": [
+          4,
+          9
+        ],
+        "quitadas": 15
+      },
+      {
+        "tec": "line",
+        "persona": "marisa",
+        "fila": 5,
+        "quitadas": 8
+      },
+      {
+        "tec": "victim",
+        "estancia": "2d",
+        "quitadas": 4
+      },
+      {
+        "tec": "victim",
+        "estancia": "tr",
+        "quitadas": 5
+      },
+      {
+        "tec": "must",
+        "persona": "pilar",
+        "porque": "tomas",
+        "celda": [
+          7,
+          6
+        ],
+        "quitadas": 1
+      },
+      {
+        "tec": "single",
+        "persona": "pilar",
+        "celda": [
+          6,
+          7
+        ],
+        "quitadas": 18
+      },
+      {
+        "tec": "single",
+        "persona": "ruiz",
+        "celda": [
+          7,
+          1
+        ],
+        "quitadas": 16
+      },
+      {
+        "tec": "single",
+        "persona": "tomas",
+        "celda": [
+          1,
+          6
+        ],
+        "quitadas": 13
+      },
+      {
+        "tec": "single",
+        "persona": "ella",
+        "celda": [
+          8,
+          5
+        ],
+        "quitadas": 8
+      },
+      {
+        "tec": "single",
+        "persona": "hugo",
+        "celda": [
+          9,
+          8
+        ],
+        "quitadas": 1
+      },
+      {
+        "tec": "line",
+        "persona": "el",
+        "fila": 0,
+        "quitadas": 3
+      },
+      {
+        "tec": "single",
+        "persona": "dani",
+        "celda": [
+          3,
+          2
+        ],
+        "quitadas": 7
+      },
+      {
+        "tec": "single",
+        "persona": "el",
+        "celda": [
+          0,
+          4
+        ],
+        "quitadas": 1
+      },
+      {
+        "tec": "single",
+        "persona": "carmen",
+        "celda": [
+          2,
+          0
+        ],
+        "quitadas": 1
+      },
+      {
+        "tec": "single",
+        "persona": "marisa",
+        "celda": [
+          5,
+          3
+        ],
+        "quitadas": 0
+      },
+      {
+        "tec": "verdict",
+        "asesino": "dani"
+      }
+    ],
+    "tecnicas": {
+      "line": 3,
+      "alone": 1,
+      "single": 10,
+      "victim": 2,
+      "must": 1
+    },
+    "avanzadas": [],
+    "orden": [
+      "olga",
+      "pilar",
+      "ruiz",
+      "tomas",
+      "ella",
+      "hugo",
+      "dani",
+      "el",
+      "carmen",
+      "marisa"
+    ],
+    "fijasAlEmpezar": 0
+  }
+}
